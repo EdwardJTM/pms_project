@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Reports{% endblock %}
+
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Reports Dashboard</h1>
+    <div class="flex space-x-3">
+        <select id="reportPeriod" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            <option value="30">Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+            <option value="180">Last 6 Months</option>
+            <option value="365">Last Year</option>
+        </select>
+        <button id="exportReportBtn" class="btn-primary flex items-center">
+            <i data-feather="download" class="mr-2 w-4 h-4"></i>
+            Export Report
+        </button>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="users" class="w-6 h-6 text-blue-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">{{ total_patients|default:"0" }}</div>
+        <div class="text-sm text-gray-600">Total Patients</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="calendar" class="w-6 h-6 text-green-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">{{ today_appointments|default:"0" }}</div>
+        <div class="text-sm text-gray-600">Today's Appointments</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="dollar-sign" class="w-6 h-6 text-purple-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">${{ total_revenue|default:"0" }}</div>
+        <div class="text-sm text-gray-600">Monthly Revenue</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="trending-up" class="w-6 h-6 text-orange-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">{{ new_patients_this_month|default:"0" }}</div>
+        <div class="text-sm text-gray-600">New Patients This Month</div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Patient Growth Chart -->
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Patient Growth</h3>
+            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+                {% if patient_growth %}
+                <div class="w-full h-full p-4">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left pb-2">Month</th>
+                                <th class="text-right pb-2">New Patients</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month, count in patient_growth %}
+                            <tr class="border-b">
+                                <td class="py-2">{{ month }}</td>
+                                <td class="py-2 text-right">{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-gray-400">No patient growth data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Statistics -->
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Appointment Statistics</h3>
+            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+                {% if appointment_stats %}
+                <div class="w-full h-full p-4">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left pb-2">Status</th>
+                                <th class="text-right pb-2">Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for status, count in appointment_stats %}
+                            <tr class="border-b">
+                                <td class="py-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                        {% if status == 'SCHEDULED' %}bg-yellow-100 text-yellow-800
+                                        {% elif status == 'CONFIRMED' %}bg-green-100 text-green-800
+                                        {% elif status == 'COMPLETED' %}bg-blue-100 text-blue-800
+                                        {% elif status == 'CANCELLED' %}bg-red-100 text-red-800
+                                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                        {{ status }}
+                                    </span>
+                                </td>
+                                <td class="py-2 text-right">{{ count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-gray-400">No appointment statistics available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Statistics -->
+<div class="card mb-6">
+    <div class="p-6">
+        <h3 class="text-lg font-semibold mb-4">Revenue Analysis</h3>
+        <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+            {% if revenue_stats %}
+            <div class="w-full h-full p-4">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left pb-2">Month</th>
+                            <th class="text-right pb-2">Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for month, revenue in revenue_stats %}
+                        <tr class="border-b">
+                            <td class="py-2">{{ month }}</td>
+                            <td class="py-2 text-right font-medium text-green-600">${{ revenue }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-400">No revenue data available</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div id="exportModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-md mx-4">
+        <h3 class="text-xl font-semibold mb-4 text-white">Export Report</h3>
+        <form id="exportForm">
+            <div class="space-y-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Report Type</label>
+                    <select id="exportType" class="w-full modern-select bg-gray-700 text-white border-gray-600">
+                        <option value="summary">Summary Report</option>
+                        <option value="patients">Patient Report</option>
+                        <option value="appointments">Appointment Report</option>
+                        <option value="financial">Financial Report</option>
+                        <option value="lab_tests">Lab Test Report</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Format</label>
+                    <select id="exportFormat" class="w-full modern-select bg-gray-700 text-white border-gray-600">
+                        <option value="csv">CSV</option>
+                        <option value="pdf">PDF</option>
+                        <option value="excel">Excel</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Date Range</label>
+                    <select id="exportDateRange" class="w-full modern-select bg-gray-700 text-white border-gray-600">
+                        <option value="30">Last 30 Days</option>
+                        <option value="90">Last 90 Days</option>
+                        <option value="180">Last 6 Months</option>
+                        <option value="365">Last Year</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+                <div id="customDateRange" class="hidden">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-sm font-medium text-white mb-1">Start Date</label>
+                            <input type="date" id="startDate" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-white mb-1">End Date</label>
+                            <input type="date" id="endDate" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeModal('exportModal')" class="btn-glass px-4 py-2">Cancel</button>
+                <button type="button" onclick="generateExport()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Export</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Export functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const exportBtn = document.getElementById('exportReportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            openModal('exportModal');
+        });
+    }
+
+    // Close modal when clicking outside
+    const modals = document.querySelectorAll('[id$="Modal"]');
+    modals.forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal(this.id);
+            }
+        });
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden')) {
+                    closeModal(modal.id);
+                }
+            });
+        }
+    });
+});
+
+function generateExport() {
+    const exportType = document.getElementById('exportType').value;
+    const exportFormat = document.getElementById('exportFormat').value;
+    const dateRange = document.getElementById('exportDateRange').value;
+    const reportPeriod = document.getElementById('reportPeriod').value;
+
+    // Show loading state
+    const exportBtn = document.querySelector('#exportModal button[onclick="generateExport()"]');
+    const originalText = exportBtn.textContent;
+    exportBtn.innerHTML = '<i data-feather="loader" class="animate-spin mr-2 w-4 h-4"></i>Exporting...';
+    exportBtn.disabled = true;
+
+    // Build export URL
+    const params = new URLSearchParams({
+        type: exportType,
+        format: exportFormat,
+        days: dateRange === 'custom' ? reportPeriod : dateRange
+    });
+
+    // Create download link
+    const downloadLink = document.createElement('a');
+    downloadLink.href = `/reports/export/?${params.toString()}`;
+    downloadLink.style.display = 'none';
+    document.body.appendChild(downloadLink);
+    
+    // Trigger download
+    downloadLink.click();
+    document.body.removeChild(downloadLink);
+
+    // Reset button
+    exportBtn.innerHTML = originalText;
+    exportBtn.disabled = false;
+
+    // Close modal and show success message
+    closeModal('exportModal');
+    showNotification('Report exported successfully!', 'success');
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-blue-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5 mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+    
+    // Initialize Feather icons
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+// Handle custom date range visibility
+document.addEventListener('DOMContentLoaded', function() {
+    const dateRangeSelect = document.getElementById('exportDateRange');
+    const customDateRangeDiv = document.getElementById('customDateRange');
+    
+    if (dateRangeSelect && customDateRangeDiv) {
+        dateRangeSelect.addEventListener('change', function() {
+            if (this.value === 'custom') {
+                customDateRangeDiv.classList.remove('hidden');
+            } else {
+                customDateRangeDiv.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

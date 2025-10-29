@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Settings{% endblock %}
+
+{% block page_title %}System Settings{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Settings Sidebar -->
+    <div class="lg:col-span-1">
+        <div class="card" data-aos="fade-up">
+            <div class="p-4">
+                <nav class="space-y-1">
+                    <a href="#" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg text-gray-700 hover:bg-gray-50">
+                        <i data-feather="users" class="mr-3 w-4 h-4"></i>
+                        User Management
+                    </a>
+                    <a href="#system-setup" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
+                        <i data-feather="settings" class="mr-3 w-4 h-4"></i>
+                        System Setup
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Content -->
+    <div class="lg:col-span-3">
+        <!-- User Management Section -->
+        <div class="card mb-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-6">User Management</h3>
+                <p class="text-gray-600 mb-4">Manage system users and their permissions.</p>
+                <button class="btn-primary">
+                    <i data-feather="user-plus" class="mr-2 w-4 h-4"></i>
+                    Add New User
+                </button>
+            </div>
+        </div>
+
+        <!-- System Setup Section -->
+        <div id="system-setup" class="card" data-aos="fade-up" data-aos-delay="200">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-6">System Setup & Prerequisites</h3>
+                <p class="text-gray-600 mb-6">Configure system settings and manage prerequisite data for the application.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Payment Methods -->
+                    <a href="{% url 'payment_methods_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-green-200 transition">
+                                <i data-feather="credit-card" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Payment Methods</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Configure payment options, processing fees, and payment processors.</p>
+                    </a>
+
+                    <!-- System Settings -->
+                    <!-- <a href="{% url 'system_settings_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-purple-300 hover:bg-purple-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-purple-200 transition">
+                                <i data-feather="settings" class="w-5 h-5 text-purple-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">System Settings</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Manage global system configurations and application settings.</p>
+                    </a> -->
+
+                    <!-- Gender Options -->
+                    <a href="{% url 'genders_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 transition">
+                                <i data-feather="user" class="w-5 h-5 text-blue-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Gender Options</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Manage gender categories for patient demographics.</p>
+                    </a>
+
+                    <!-- Marital Status -->
+                    <a href="{% url 'marital_status_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-orange-300 hover:bg-orange-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-orange-200 transition">
+                                <i data-feather="heart" class="w-5 h-5 text-orange-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Marital Status</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Configure marital status options for patient records.</p>
+                    </a>
+
+                    <!-- Blood Types -->
+                    <a href="{% url 'blood_types_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-red-300 hover:bg-red-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-red-200 transition">
+                                <i data-feather="droplet" class="w-5 h-5 text-red-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Blood Types</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Manage blood type classifications for medical records.</p>
+                    </a>
+
+                    <!-- Appointment Types -->
+                    <a href="{% url 'appointment_types_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-green-300 hover:bg-green-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-green-200 transition">
+                                <i data-feather="calendar" class="w-5 h-5 text-green-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Appointment Types</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Configure appointment categories, durations, and colors.</p>
+                    </a>
+
+                    <!-- Departments -->
+                    <a href="{% url 'departments_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-indigo-200 transition">
+                                <i data-feather="building" class="w-5 h-5 text-indigo-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Departments</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Manage hospital departments and assign department heads.</p>
+                    </a>
+
+                    <!-- Staff Roles -->
+                    <a href="{% url 'staff_roles_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-yellow-300 hover:bg-yellow-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-yellow-200 transition">
+                                <i data-feather="award" class="w-5 h-5 text-yellow-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Staff Roles</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Configure staff positions, permissions, and role codes.</p>
+                    </a>
+
+                    <!-- Test Types -->
+                    <a href="{% url 'test_types_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-teal-300 hover:bg-teal-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-teal-200 transition">
+                                <i data-feather="clipboard" class="w-5 h-5 text-teal-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Lab Test Types</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Manage laboratory test categories and specifications.</p>
+                    </a>
+
+                    <!-- Medication Routes -->
+                    <a href="{% url 'medication_routes_list' %}" class="block p-4 border border-gray-200 rounded-xl hover:border-pink-300 hover:bg-pink-50 transition group">
+                        <div class="flex items-center mb-3">
+                            <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-pink-200 transition">
+                                <i data-feather="activity" class="w-5 h-5 text-pink-600"></i>
+                            </div>
+                            <h4 class="font-semibold text-gray-900">Medication Routes</h4>
+                        </div>
+                        <p class="text-sm text-gray-600">Configure medication administration methods.</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

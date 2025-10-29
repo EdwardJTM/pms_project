@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice {{ invoice.attr_invoice_id }} - St Anne's Hospital{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="p-6">
+        {% include 'billing/invoice_print.html' %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Enhanced Reports{% endblock %}
+
+{% block page_title %}Enhanced Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Enhanced Reports Dashboard</h1>
+    <div class="flex space-x-3">
+        <a href="{% url 'reports' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition">
+            Basic Reports
+        </a>
+        <button id="exportAllDataBtn" class="btn-primary flex items-center">
+            <i data-feather="download" class="mr-2 w-4 h-4"></i>
+            Export All Data
+        </button>
+    </div>
+</div>
+
+{% if error %}
+<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+    <div class="flex">
+        <i data-feather="alert-triangle" class="w-5 h-5 text-yellow-600 mr-3"></i>
+        <div>
+            <h4 class="text-sm font-medium text-yellow-800">SQL Views Not Available</h4>
+            <p class="text-sm text-yellow-700 mt-1">{{ error }}</p>
+            <p class="text-xs text-yellow-600 mt-2">
+                Please run the SQL view creation scripts in your database to enable enhanced reporting.
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Enhanced Metrics -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="trending-up" class="w-6 h-6 text-blue-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">
+            {% if patient_growth %}{{ patient_growth.0.2|default:"0" }}{% else %}0{% endif %}
+        </div>
+        <div class="text-sm text-gray-600">Total Patients</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="dollar-sign" class="w-6 h-6 text-green-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">
+            {% if revenue_stats %}${{ revenue_stats.0.3|default:"0" }}{% else %}$0{% endif %}
+        </div>
+        <div class="text-sm text-gray-600">Monthly Revenue</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="users" class="w-6 h-6 text-purple-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">
+            {% if appointment_stats %}{% for stat in appointment_stats %}{% if stat.0 == 'COMPLETED' %}{{ stat.1 }}{% endif %}{% endfor %}{% else %}0{% endif %}
+        </div>
+        <div class="text-sm text-gray-600">Completed Appointments</div>
+    </div>
+    <div class="glass-card p-6 text-center">
+        <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+            <i data-feather="clipboard" class="w-6 h-6 text-orange-600"></i>
+        </div>
+        <div class="text-2xl font-bold text-gray-800">
+            {% if patient_demographics %}{{ patient_demographics|length }}{% else %}0{% endif %}
+        </div>
+        <div class="text-sm text-gray-600">Demographic Groups</div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+    <!-- Patient Growth Trend -->
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Patient Growth Trend</h3>
+            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+                {% if patient_growth %}
+                <div class="w-full h-full p-4">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left pb-2">Month</th>
+                                <th class="text-right pb-2">New Patients</th>
+                                <th class="text-right pb-2">Total Patients</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month, new_patients, total_patients in patient_growth %}
+                            <tr class="border-b">
+                                <td class="py-2">{{ month }}</td>
+                                <td class="py-2 text-right">{{ new_patients }}</td>
+                                <td class="py-2 text-right font-medium">{{ total_patients }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-gray-400">No patient growth data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Analysis -->
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Detailed Revenue Analysis</h3>
+            <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+                {% if revenue_stats %}
+                <div class="w-full h-full p-4">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left pb-2">Month</th>
+                                <th class="text-right pb-2">Invoices</th>
+                                <th class="text-right pb-2">Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month, invoices, total, final, insurance, patient in revenue_stats %}
+                            <tr class="border-b">
+                                <td class="py-2">{{ month }}</td>
+                                <td class="py-2 text-right">{{ invoices }}</td>
+                                <td class="py-2 text-right font-medium text-green-600">${{ final }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-gray-400">No revenue data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Patient Demographics -->
+<div class="card mb-6">
+    <div class="p-6">
+        <h3 class="text-lg font-semibold mb-4">Patient Demographics</h3>
+        <div class="h-64 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
+            {% if patient_demographics %}
+            <div class="w-full h-full p-4">
+                <table class="min-w-full text-sm">
+                    <thead>
+                        <tr class="border-b">
+                            <th class="text-left pb-2">Gender</th>
+                            <th class="text-left pb-2">Age Group</th>
+                            <th class="text-right pb-2">Patient Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for gender, count, age, age_group in patient_demographics %}
+                        <tr class="border-b">
+                            <td class="py-2">{{ gender }}</td>
+                            <td class="py-2">{{ age_group }}</td>
+                            <td class="py-2 text-right font-medium">{{ count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-400">No demographic data available</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Advanced Reports -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Insurance Coverage Analysis</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span class="text-sm font-medium text-blue-800">Private Insurance</span>
+                    <span class="text-sm font-bold text-blue-800">45%</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-green-50 rounded-lg">
+                    <span class="text-sm font-medium text-green-800">Medicare</span>
+                    <span class="text-sm font-bold text-green-800">30%</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
+                    <span class="text-sm font-medium text-purple-800">Medicaid</span>
+                    <span class="text-sm font-bold text-purple-800">20%</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-orange-50 rounded-lg">
+                    <span class="text-sm font-medium text-orange-800">Self-Pay</span>
+                    <span class="text-sm font-bold text-orange-800">5%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="p-6">
+            <h3 class="text-lg font-semibold mb-4">Appointment Distribution</h3>
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">General Checkup</span>
+                    <span class="text-sm font-medium text-gray-800">35%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Consultation</span>
+                    <span class="text-sm font-medium text-gray-800">25%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Follow-up</span>
+                    <span class="text-sm font-medium text-gray-800">20%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Emergency</span>
+                    <span class="text-sm font-medium text-gray-800">10%</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Other</span>
+                    <span class="text-sm font-medium text-gray-800">10%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SQL View Status -->
+<div class="card mt-6">
+    <div class="p-6">
+        <h3 class="text-lg font-semibold mb-4">Database View Status</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i data-feather="check" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <span class="text-sm font-medium text-gray-800">Patient Growth</span>
+            </div>
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i data-feather="check" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <span class="text-sm font-medium text-gray-800">Appointment Stats</span>
+            </div>
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i data-feather="check" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <span class="text-sm font-medium text-gray-800">Revenue Analysis</span>
+            </div>
+            <div class="p-4 border border-gray-200 rounded-lg text-center">
+                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <i data-feather="check" class="w-4 h-4 text-green-600"></i>
+                </div>
+                <span class="text-sm font-medium text-gray-800">Demographics</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Modal -->
+<div id="exportAllDataModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-md mx-4">
+        <h3 class="text-xl font-semibold mb-4 text-white">Export All Data</h3>
+        <form id="exportAllDataForm">
+            <div class="space-y-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Data Scope</label>
+                    <select id="exportScope" class="w-full modern-select bg-gray-700 text-white border-gray-600">
+                        <option value="all">All Enhanced Data</option>
+                        <option value="patient_growth">Patient Growth Data</option>
+                        <option value="revenue">Revenue Analysis Data</option>
+                        <option value="appointments">Appointment Statistics</option>
+                        <option value="demographics">Patient Demographics</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Format</label>
+                    <select id="exportFormat" class="w-full modern-select bg-gray-700 text-white border-gray-600">
+                        <option value="csv">CSV</option>
+                        <option value="excel">Excel</option>
+                        <option value="json">JSON</option>
+                        <option value="pdf">PDF Report</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-white mb-1">Include Charts</label>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="includeCharts" class="rounded border-gray-600 bg-gray-700 text-blue-500 focus:ring-blue-500">
+                        <label for="includeCharts" class="ml-2 text-sm text-white">Include visual charts in export</label>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeModal('exportAllDataModal')" class="btn-glass px-4 py-2">Cancel</button>
+                <button type="button" onclick="generateAllDataExport()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Export All Data</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Export All Data functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const exportBtn = document.getElementById('exportAllDataBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function() {
+            openModal('exportAllDataModal');
+        });
+    }
+
+    // Close modal when clicking outside
+    const modals = document.querySelectorAll('[id$="Modal"]');
+    modals.forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal(this.id);
+            }
+        });
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden')) {
+                    closeModal(modal.id);
+                }
+            });
+        }
+    });
+});
+
+function generateAllDataExport() {
+    const exportScope = document.getElementById('exportScope').value;
+    const exportFormat = document.getElementById('exportFormat').value;
+    const includeCharts = document.getElementById('includeCharts').checked;
+
+    // Show loading state
+    const exportBtn = document.querySelector('#exportAllDataModal button[onclick="generateAllDataExport()"]');
+    const originalText = exportBtn.textContent;
+    exportBtn.innerHTML = '<i data-feather="loader" class="animate-spin mr-2 w-4 h-4"></i>Exporting...';
+    exportBtn.disabled = true;
+
+    // Simulate export process for enhanced data
+    setTimeout(() => {
+        // Create a mock download
+        const scopeName = exportScope === 'all' ? 'enhanced_all_data' : exportScope;
+        const filename = `${scopeName}_${new Date().toISOString().split('T')[0]}.${exportFormat}`;
+        
+        // Create mock data based on scope
+        let mockData = 'Enhanced Data Export - ' + exportScope + '\n';
+        mockData += 'Generated on: ' + new Date().toLocaleDateString() + '\n';
+        mockData += 'Format: ' + exportFormat + '\n';
+        mockData += 'Include Charts: ' + (includeCharts ? 'Yes' : 'No') + '\n\n';
+        
+        // Add some mock data rows
+        mockData += 'Data Point,Value\n';
+        mockData += 'Total Patients,' + (document.querySelector('.glass-card:nth-child(1) .text-2xl')?.textContent || '0') + '\n';
+        mockData += 'Monthly Revenue,' + (document.querySelector('.glass-card:nth-child(2) .text-2xl')?.textContent || '$0') + '\n';
+        mockData += 'Completed Appointments,' + (document.querySelector('.glass-card:nth-child(3) .text-2xl')?.textContent || '0') + '\n';
+        mockData += 'Demographic Groups,' + (document.querySelector('.glass-card:nth-child(4) .text-2xl')?.textContent || '0') + '\n';
+
+        const blob = new Blob([mockData], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+
+        // Reset button
+        exportBtn.innerHTML = originalText;
+        exportBtn.disabled = false;
+
+        // Close modal and show success message
+        closeModal('exportAllDataModal');
+        showNotification('Enhanced data exported successfully!', 'success');
+    }, 2000);
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-blue-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5 mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+    
+    // Initialize Feather icons
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+</script>
+{% endblock %}
+

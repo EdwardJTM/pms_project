@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{ invoice.attr_invoice_id }} - St Anne's Hospital</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 20mm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+        }
+        
+        .invoice-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+        }
+        
+        .header {
+            border-bottom: 3px solid #3B82F6;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .hospital-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .hospital-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #3B82F6;
+            margin-bottom: 5px;
+        }
+        
+        .hospital-tagline {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .invoice-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .patient-info, .invoice-info {
+            margin-bottom: 25px;
+        }
+        
+        .info-section {
+            margin-bottom: 20px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #333;
+        }
+        
+        .services-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        
+        .services-table th {
+            background-color: #3B82F6;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        .services-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .services-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .totals-section {
+            margin-top: 30px;
+            margin-left: auto;
+            width: 300px;
+        }
+        
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .total-row.final {
+            font-weight: bold;
+            font-size: 18px;
+            color: #3B82F6;
+            border-top: 2px solid #3B82F6;
+            margin-top: 10px;
+            padding-top: 15px;
+        }
+        
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .prescription-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .prescription-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .prescription-item:last-child {
+            border-bottom: none;
+        }
+        
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 80px;
+            color: rgba(59, 130, 246, 0.1);
+            font-weight: bold;
+            z-index: -1;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .invoice-container {
+                padding: 0;
+                margin: 0;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark">ST ANNE'S HOSPITAL</div>
+    
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hospital-info">
+                <div class="hospital-name">ST ANNE'S HOSPITAL</div>
+                <div class="hospital-tagline">Quality of Health Care is Our Priority</div>
+                <div>123 Hospital Road, Medical District</div>
+                <div>Harare, Zimbabwe | Phone: +263 24 123 4567</div>
+                <div>Email: billing@stanneshospital.co.zw</div>
+            </div>
+            
+            <div class="invoice-title">MEDICAL SERVICES INVOICE</div>
+        </div>
+
+        <!-- Patient and Invoice Information -->
+        <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+            <div class="patient-info" style="flex: 1;">
+                <div class="info-section">
+                    <div class="info-label">BILL TO:</div>
+                    <div class="info-value">
+                        <strong>{{ invoice.attr_patient.attr_first_name }} {{ invoice.attr_patient.attr_last_name }}</strong><br>
+                        Patient ID: {{ invoice.attr_patient.attr_patient_id }}<br>
+                        Phone: {{ invoice.attr_patient.attr_phone_primary }}<br>
+                        Email: {{ invoice.attr_patient.attr_email }}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="invoice-info" style="flex: 1; text-align: right;">
+                <div class="info-section">
+                    <div class="info-label">INVOICE DETAILS:</div>
+                    <div class="info-value">
+                        <strong>Invoice #: {{ invoice.attr_invoice_id }}</strong><br>
+                        Date: {{ invoice.attr_billing_date|date:"F d, Y" }}<br>
+                        Due Date: {{ invoice.attr_due_date|date:"F d, Y" }}<br>
+                        Status: 
+                        <span style="color: 
+                            {% if invoice.attr_payment_status == 'PAID' %}#10B981
+                            {% elif invoice.attr_payment_status == 'PENDING' %}#F59E0B
+                            {% elif invoice.attr_payment_status == 'OVERDUE' %}#EF4444
+                            {% else %}#6B7280{% endif %}; font-weight: bold;">
+                            {{ invoice.attr_payment_status }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prescription Details -->
+        {% if invoice.attr_medical_record and invoice.attr_medical_record.prescriptions.all %}
+        <div class="prescription-details">
+            <h3 style="color: #3B82F6; margin-bottom: 15px;">PRESCRIPTION DETAILS</h3>
+            {% for prescription in invoice.attr_medical_record.prescriptions.all %}
+            <div class="prescription-item">
+                <strong>{{ prescription.attr_medication_name }}</strong><br>
+                <small>
+                    Dosage: {{ prescription.attr_dosage }} | 
+                    Frequency: {{ prescription.attr_frequency }} | 
+                    Duration: {{ prescription.attr_duration }} |
+                    Route: {{ prescription.attr_route.attr_route_name }}
+                </small>
+                {% if prescription.attr_instructions %}
+                <br><small><strong>Instructions:</strong> {{ prescription.attr_instructions }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Services Rendered -->
+        <h3 style="color: #3B82F6; margin-bottom: 15px;">SERVICES RENDERED</h3>
+        <table class="services-table">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount (USD)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if invoice.attr_consultation_fee and invoice.attr_consultation_fee > 0 %}
+                <tr>
+                    <td>Medical Consultation</td>
+                    <td>1</td>
+                    <td>${{ invoice.attr_consultation_fee }}</td>
+                    <td>${{ invoice.attr_consultation_fee }}</td>
+                </tr>
+                {% endif %}
+                
+                {% if invoice.attr_procedure_fee and invoice.attr_procedure_fee > 0 %}
+                <tr>
+                    <td>Medical Procedure</td>
+                    <td>1</td>
+                    <td>${{ invoice.attr_procedure_fee }}</td>
+                    <td>${{ invoice.attr_procedure_fee }}</td>
+                </tr>
+                {% endif %}
+                
+                {% if invoice.attr_medication_fee and invoice.attr_medication_fee > 0 %}
+                <tr>
+                    <td>Medication & Pharmacy</td>
+                    <td>1</td>
+                    <td>${{ invoice.attr_medication_fee }}</td>
+                    <td>${{ invoice.attr_medication_fee }}</td>
+                </tr>
+                {% endif %}
+                
+                <!-- Additional services from prescription if any -->
+                {% if invoice.attr_services_rendered %}
+                <tr>
+                    <td colspan="3">{{ invoice.attr_services_rendered }}</td>
+                    <td>Included</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals-section">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span>${{ invoice.attr_total_amount }}</span>
+            </div>
+            
+            {% if invoice.attr_tax_amount and invoice.attr_tax_amount > 0 %}
+            <div class="total-row">
+                <span>Tax ({{ invoice.attr_tax_rate }}%):</span>
+                <span>${{ invoice.attr_tax_amount }}</span>
+            </div>
+            {% endif %}
+            
+            {% if invoice.attr_discount_amount and invoice.attr_discount_amount > 0 %}
+            <div class="total-row">
+                <span>Discount:</span>
+                <span>-${{ invoice.attr_discount_amount }}</span>
+            </div>
+            {% endif %}
+            
+            {% if invoice.attr_insurance_covered and invoice.attr_insurance_covered > 0 %}
+            <div class="total-row">
+                <span>Insurance Coverage:</span>
+                <span>-${{ invoice.attr_insurance_covered }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="total-row final">
+                <span>AMOUNT DUE:</span>
+                <span>${{ invoice.attr_final_amount }}</span>
+            </div>
+            
+            <div class="total-row">
+                <span>Patient Responsibility:</span>
+                <span><strong>${{ invoice.attr_patient_responsibility }}</strong></span>
+            </div>
+        </div>
+
+        <!-- Payment Information -->
+        <div style="margin-top: 40px; padding: 20px; background-color: #f8f9fa; border-radius: 5px;">
+            <h4 style="color: #3B82F6; margin-bottom: 15px;">PAYMENT INFORMATION</h4>
+            <p>
+                <strong>Payment Methods Accepted:</strong><br>
+                • PayNow (Instant Payment)<br>
+                • Cash<br>
+                • Bank Transfer<br>
+                • Medical Insurance
+            </p>
+            <p>
+                <strong>PayNow Details:</strong><br>
+                Integration ID: {{ invoice.attr_invoice_id }}<br>
+                Reference: INV-{{ invoice.attr_invoice_id }}<br>
+                Amount: ${{ invoice.attr_final_amount }}
+            </p>
+            <p style="color: #EF4444; font-weight: bold;">
+                Please make payment by: {{ invoice.attr_due_date|date:"F d, Y" }}
+            </p>
+        </div>
+
+        <!-- Notes -->
+        {% if invoice.attr_notes %}
+        <div style="margin-top: 30px;">
+            <h4 style="color: #3B82F6; margin-bottom: 10px;">ADDITIONAL NOTES</h4>
+            <p>{{ invoice.attr_notes }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <strong>St Anne's Hospital</strong><br>
+                123 Hospital Road, Medical District, Harare, Zimbabwe<br>
+                Phone: +263 24 123 4567 | Email: info@stanneshospital.co.zw<br>
+                Website: www.stanneshospital.co.zw
+            </p>
+            <p>
+                This is an computer-generated invoice. No signature required.<br>
+                Thank you for choosing St Anne's Hospital for your healthcare needs.
+            </p>
+        </div>
+
+        <!-- Print Button -->
+        <div class="no-print" style="text-align: center; margin-top: 30px;">
+            <button onclick="window.print()" style="
+                background: #3B82F6;
+                color: white;
+                border: none;
+                padding: 12px 30px;
+                border-radius: 5px;
+                font-size: 16px;
+                cursor: pointer;
+                margin: 10px;
+            ">
+                Print Invoice
+            </button>
+            <button onclick="window.close()" style="
+                background: #6B7280;
+                color: white;
+                border: none;
+                padding: 12px 30px;
+                border-radius: 5px;
+                font-size: 16px;
+                cursor: pointer;
+                margin: 10px;
+            ">
+                Close Window
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Auto-print if print mode is enabled
+        if (window.location.search.includes('print=true')) {
+            window.print();
+        }
+        
+        // Add page breaks for printing
+        const style = document.createElement('style');
+        style.textContent = `
+            @media print {
+                .services-table { page-break-inside: avoid; }
+                .totals-section { page-break-inside: avoid; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Patient Admissions - St Anne's Hospital{% endblock %}
+
+{% block page_title %}Patient Admissions & Stay Tracking{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Admissions Header -->
+    <div class="row mb-6">
+        <div class="col-12">
+            <div class="card bg-gradient-to-r from-green-500 to-teal-600 text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="card-title mb-2">
+                                <i class="fas fa-procedures me-3"></i>
+                                Patient Admissions Management
+                            </h2>
+                            <p class="card-text opacity-90 mb-0">
+                                Track patient stays, bed assignments, and discharge processes
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <a href="{% url 'beds_list' %}" class="btn btn-light btn-lg">
+                                <i class="fas fa-bed me-2"></i>
+                                Manage Beds
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admission Statistics -->
+    <div class="row mb-6">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Current Admissions
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ admissions|length }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-injured fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Emergency Cases
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ admissions|length }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-ambulance fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Avg Stay Duration
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                3.2 days
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Ready for Discharge
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                2
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-sign-out-alt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Admissions Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 text-gray-800">
+                        <i class="fas fa-list me-2"></i>
+                        Current Patient Admissions
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if admissions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Admission ID</th>
+                                    <th>Patient</th>
+                                    <th>Bed Assignment</th>
+                                    <th>Admission Date</th>
+                                    <th>Duration</th>
+                                    <th>Priority</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admission in admissions %}
+                                <tr class="{% if admission.attr_priority == 'EMERGENCY' %}table-warning{% elif admission.attr_priority == 'HIGH' %}table-info{% endif %}">
+                                    <td>
+                                        <strong>{{ admission.attr_admission_id }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary rounded-circle d-flex align-items-center justify-content-center me-3">
+                                                <span class="text-white fw-bold">
+                                                    {{ admission.attr_patient.attr_first_name|first }}{{ admission.attr_patient.attr_last_name|first }}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <strong>{{ admission.attr_patient.attr_first_name }} {{ admission.attr_patient.attr_last_name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ admission.attr_patient.attr_patient_id }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="bed-info">
+                                            <strong>{{ admission.attr_bed.attr_bed_number }}</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                {{ admission.attr_bed.attr_room_number }} • {{ admission.attr_bed.attr_ward }}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <small>{{ admission.attr_admission_date|date:"M d, Y" }}</small>
+                                        <br>
+                                        <small class="text-muted">{{ admission.attr_admission_date|time:"H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            {{ admission.attr_admission_date|timesince }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if admission.attr_priority == 'EMERGENCY' %}bg-danger{% elif admission.attr_priority == 'HIGH' %}bg-warning{% elif admission.attr_priority == 'MEDIUM' %}bg-info{% else %}bg-secondary{% endif %}">
+                                            {{ admission.attr_priority }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="reason-text">
+                                            {{ admission.attr_reason|truncatewords:8 }}
+                                            {% if admission.attr_reason|wordcount > 8 %}
+                                            <button class="btn btn-sm btn-link p-0" data-bs-toggle="tooltip" title="{{ admission.attr_reason }}">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ admission.attr_status }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#admissionDetailsModal{{ admission.attr_admission_id }}">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-success discharge-patient" data-admission-id="{{ admission.attr_admission_id }}">
+                                                <i class="fas fa-sign-out-alt"></i> Discharge
+                                            </button>
+                                            {% if admission.attr_priority == 'EMERGENCY' or admission.attr_priority == 'HIGH' %}
+                                            <button class="btn btn-sm btn-warning create-emergency-alert" data-patient-id="{{ admission.attr_patient.attr_patient_id }}">
+                                                <i class="fas fa-bell"></i> Alert
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Admission Details Modal -->
+                                <div class="modal fade" id="admissionDetailsModal{{ admission.attr_admission_id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title">
+                                                    <i class="fas fa-procedures me-2"></i>
+                                                    Admission Details
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6">
+                                                        <h6>Patient Information</h6>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <p>
+                                                                    <strong>Name:</strong> {{ admission.attr_patient.attr_first_name }} {{ admission.attr_patient.attr_last_name }}<br>
+                                                                    <strong>Patient ID:</strong> {{ admission.attr_patient.attr_patient_id }}<br>
+                                                                    <strong>Contact:</strong> {{ admission.attr_patient.attr_phone_primary }}<br>
+                                                                    <strong>Email:</strong> {{ admission.attr_patient.attr_email }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Bed Assignment</h6>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <p>
+                                                                    <strong>Bed:</strong> {{ admission.attr_bed.attr_bed_number }}<br>
+                                                                    <strong>Room:</strong> {{ admission.attr_bed.attr_room_number }}<br>
+                                                                    <strong>Ward:</strong> {{ admission.attr_bed.attr_ward }}<br>
+                                                                    <strong>Type:</strong> {{ admission.attr_bed.attr_bed_type }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row mt-3">
+                                                    <div class="col-md-6">
+                                                        <h6>Admission Details</h6>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <p>
+                                                                    <strong>Admission ID:</strong> {{ admission.attr_admission_id }}<br>
+                                                                    <strong>Admission Date:</strong> {{ admission.attr_admission_date|date:"M d, Y H:i" }}<br>
+                                                                    <strong>Priority:</strong> 
+                                                                    <span class="badge {% if admission.attr_priority == 'EMERGENCY' %}bg-danger{% elif admission.attr_priority == 'HIGH' %}bg-warning{% elif admission.attr_priority == 'MEDIUM' %}bg-info{% else %}bg-secondary{% endif %}">
+                                                                        {{ admission.attr_priority }}
+                                                                    </span><br>
+                                                                    <strong>Status:</strong> 
+                                                                    <span class="badge bg-success">{{ admission.attr_status }}</span>
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <h6>Stay Information</h6>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <p>
+                                                                    <strong>Duration:</strong> {{ admission.attr_admission_date|timesince }}<br>
+                                                                    <strong>Discharge Date:</strong> 
+                                                                    {% if admission.attr_discharge_date %}
+                                                                    {{ admission.attr_discharge_date|date:"M d, Y H:i" }}
+                                                                    {% else %}
+                                                                    <span class="text-muted">Not discharged</span>
+                                                                    {% endif %}<br>
+                                                                    <strong>Bed Status:</strong> 
+                                                                    {% if admission.attr_bed.attr_is_occupied %}
+                                                                    <span class="badge bg-warning">Occupied</span>
+                                                                    {% else %}
+                                                                    <span class="badge bg-success">Available</span>
+                                                                    {% endif %}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row mt-3">
+                                                    <div class="col-12">
+                                                        <h6>Medical Information</h6>
+                                                        <div class="card">
+                                                            <div class="card-body">
+                                                                <p><strong>Reason for Admission:</strong></p>
+                                                                <p>{{ admission.attr_reason }}</p>
+                                                                
+                                                                {% if admission.attr_notes %}
+                                                                <p><strong>Additional Notes:</strong></p>
+                                                                <p>{{ admission.attr_notes }}</p>
+                                                                {% endif %}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-success discharge-patient" data-admission-id="{{ admission.attr_admission_id }}">
+                                                    <i class="fas fa-sign-out-alt me-2"></i>Discharge Patient
+                                                </button>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-bed fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Current Admissions</h4>
+                        <p class="text-muted">There are no active patient admissions at the moment.</p>
+                        <a href="{% url 'beds_list' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Assign Patient to Bed
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Discharge patient functionality
+    document.querySelectorAll('.discharge-patient').forEach(button => {
+        button.addEventListener('click', function() {
+            const admissionId = this.getAttribute('data-admission-id');
+            
+            if (confirm('Are you sure you want to discharge this patient? This will free up the bed.')) {
+                fetch(`/admissions/discharge/${admissionId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error discharging patient: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error discharging patient');
+                });
+            }
+        });
+    });
+
+    // Create emergency alert from admission
+    document.querySelectorAll('.create-emergency-alert').forEach(button => {
+        button.addEventListener('click', function() {
+            const patientId = this.getAttribute('data-patient-id');
+            // Redirect to emergency alerts page with patient pre-selected
+            window.location.href = `/emergency/alert/?patient=${patientId}`;
+        });
+    });
+});
+</script>
+{% endblock %}

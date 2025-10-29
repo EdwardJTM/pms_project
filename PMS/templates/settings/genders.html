@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Gender Options{% endblock %}
+
+{% block page_title %}Gender Options{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Gender Options</h1>
+    <button class="btn-primary flex items-center" onclick="openModal('createGenderModal')">
+        <i data-feather="plus" class="mr-2 w-4 h-4"></i>
+        Add Gender
+    </button>
+</div>
+
+<div class="card">
+    <div class="p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gender Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Gender Code</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for gender in genders %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ gender.attr_gender_id }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ gender.attr_gender_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ gender.attr_gender_code }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if gender.attr_is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ gender.attr_is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="openEditModal('{{ gender.attr_gender_id }}')" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                            <button onclick="deleteItem('{{ gender.attr_gender_id }}', 'gender option')" class="text-red-600 hover:text-red-900">Delete</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">No gender options found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Gender Modal -->
+<div id="createGenderModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-2xl mx-4 max-h-90vh overflow-y-auto">
+        <h3 class="text-xl font-semibold mb-4 text-white">Add Gender Option</h3>
+        <form method="post" action="{% url 'gender_create' %}" id="genderForm">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="block text-sm font-medium text-white mb-1">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeModal('createGenderModal')" class="btn-glass px-4 py-2">Cancel</button>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Save Gender</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Gender Modal -->
+<div id="editGenderModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-2xl mx-4 max-h-90vh overflow-y-auto">
+        <h3 class="text-xl font-semibold mb-4 text-white">Edit Gender Option</h3>
+        <div id="editGenderContent">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditModal(genderId) {
+    fetch(`/settings/genders/update/${genderId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editGenderContent').innerHTML = data.html;
+                openModal('editGenderModal');
+            }
+        });
+}
+
+function deleteItem(id, type) {
+    if (confirm(`Are you sure you want to delete this ${type}?`)) {
+        fetch(`/settings/genders/delete/${id}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+
+// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Form submission handling
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('genderForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal('createGenderModal');
+                    location.reload();
+                } else {
+                    alert('Error: ' + JSON.stringify(data.errors));
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Marital Status{% endblock %}
+
+{% block page_title %}Marital Status Options{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Marital Status Options</h1>
+    <button class="btn-primary flex items-center" onclick="openModal('createMaritalStatusModal')">
+        <i data-feather="plus" class="mr-2 w-4 h-4"></i>
+        Add Marital Status
+    </button>
+</div>
+
+<div class="card">
+    <div class="p-6">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status Code</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for status in statuses %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ status.attr_marital_status_id }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ status.attr_status_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ status.attr_status_code }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if status.attr_is_active %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ status.attr_is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="openEditModal('{{ status.attr_marital_status_id }}')" class="text-blue-600 hover:text-blue-900 mr-3">Edit</button>
+                            <button onclick="deleteItem('{{ status.attr_marital_status_id }}', 'marital status')" class="text-red-600 hover:text-red-900">Delete</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">No marital status options found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Marital Status Modal -->
+<div id="createMaritalStatusModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-2xl mx-4 max-h-90vh overflow-y-auto">
+        <h3 class="text-xl font-semibold mb-4 text-white">Add Marital Status</h3>
+        <form method="post" action="{% url 'marital_status_create' %}" id="maritalStatusForm">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="block text-sm font-medium text-white mb-1">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ field.errors }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="flex justify-end space-x-3">
+                <button type="button" onclick="closeModal('createMaritalStatusModal')" class="btn-glass px-4 py-2">Cancel</button>
+                <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Save Status</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Marital Status Modal -->
+<div id="editMaritalStatusModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-2xl mx-4 max-h-90vh overflow-y-auto">
+        <h3 class="text-xl font-semibold mb-4 text-white">Edit Marital Status</h3>
+        <div id="editMaritalStatusContent">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditModal(statusId) {
+    fetch(`/settings/marital-status/update/${statusId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editMaritalStatusContent').innerHTML = data.html;
+                openModal('editMaritalStatusModal');
+            }
+        });
+}
+
+function deleteItem(id, type) {
+    if (confirm(`Are you sure you want to delete this ${type}?`)) {
+        fetch(`/settings/marital-status/delete/${id}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            }
+        });
+    }
+}
+
+// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+// Form submission handling
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('maritalStatusForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal('createMaritalStatusModal');
+                    location.reload();
+                } else {
+                    alert('Error: ' + JSON.stringify(data.errors));
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

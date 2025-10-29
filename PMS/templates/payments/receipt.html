@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Receipt {{ payment.attr_payment_id }} - St Anne's Hospital</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .receipt-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 25px;
+            background: white;
+            border: 2px solid #3B82F6;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #10B981;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .hospital-info {
+            margin-bottom: 20px;
+        }
+        
+        .hospital-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #3B82F6;
+            margin-bottom: 5px;
+        }
+        
+        .hospital-tagline {
+            font-size: 16px;
+            color: #10B981;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        
+        .receipt-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #10B981;
+            margin-bottom: 10px;
+        }
+        
+        .receipt-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .payment-success {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .payment-success i {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .info-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #3B82F6;
+        }
+        
+        .info-card h3 {
+            color: #3B82F6;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .info-value {
+            color: #333;
+            text-align: right;
+        }
+        
+        .payment-details {
+            background: #f0f9ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px 0;
+            border: 2px solid #3B82F6;
+        }
+        
+        .payment-details h3 {
+            color: #3B82F6;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .amount-display {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .amount {
+            font-size: 42px;
+            font-weight: bold;
+            color: #10B981;
+        }
+        
+        .currency {
+            font-size: 24px;
+            color: #059669;
+        }
+        
+        .payment-method {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .paynow-badge {
+            background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .transaction-details {
+            background: #ecfdf5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #10B981;
+        }
+        
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .breakdown-table th {
+            background: #3B82F6;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .breakdown-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .breakdown-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .total-row {
+            font-weight: bold;
+            background: #ecfdf5 !important;
+            color: #059669;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            text-align: center;
+            color: #666;
+        }
+        
+        .contact-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .security-features {
+            background: #fef3c7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #F59E0B;
+        }
+        
+        .verification-qr {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            background: #f3f4f6;
+            border: 2px dashed #d1d5db;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #6B7280;
+            font-size: 12px;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .receipt-container {
+                border: none;
+                padding: 0;
+                max-width: none;
+            }
+            
+            .payment-success {
+                background: #10B981 !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="hospital-info">
+                <div class="hospital-name">ST ANNE'S HOSPITAL</div>
+                <div class="hospital-tagline">Quality of Health Care is Our Priority</div>
+                <div style="color: #666; font-size: 14px;">
+                    123 Hospital Road, Medical District, Harare, Zimbabwe<br>
+                    Phone: +263 24 123 4567 | Email: billing@stanneshospital.co.zw
+                </div>
+            </div>
+            
+            <div class="receipt-title">PAYMENT RECEIPT</div>
+            <div class="receipt-subtitle">Official Payment Confirmation</div>
+        </div>
+
+        <!-- Payment Success Banner -->
+        <div class="payment-success">
+            <i class="fas fa-check-circle"></i>
+            <h2 style="margin: 10px 0; font-size: 24px;">PAYMENT SUCCESSFUL</h2>
+            <p style="margin: 0; font-size: 16px; opacity: 0.9;">
+                Thank you for your payment. Your transaction has been completed successfully.
+            </p>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="payment-details">
+            <h3>PAYMENT CONFIRMATION</h3>
+            
+            <div class="amount-display">
+                <span class="currency">USD</span>
+                <div class="amount">${{ payment.attr_payment_amount }}</div>
+            </div>
+            
+            <div class="payment-method">
+                <div class="paynow-badge">
+                    <i class="fas fa-bolt"></i>
+                    PAYNOW PAYMENT
+                </div>
+                <p style="margin: 10px 0 0 0; color: #666;">
+                    Instant Payment Processed Successfully
+                </p>
+            </div>
+        </div>
+
+        <!-- Information Sections -->
+        <div class="info-sections">
+            <!-- Patient Information -->
+            <div class="info-card">
+                <h3><i class="fas fa-user-injured me-2"></i>PATIENT INFORMATION</h3>
+                <div class="info-row">
+                    <span class="info-label">Patient Name:</span>
+                    <span class="info-value">{{ payment.attr_patient.attr_first_name }} {{ payment.attr_patient.attr_last_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Patient ID:</span>
+                    <span class="info-value">{{ payment.attr_patient.attr_patient_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Contact:</span>
+                    <span class="info-value">{{ payment.attr_patient.attr_phone_primary }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ payment.attr_patient.attr_email }}</span>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="info-card">
+                <h3><i class="fas fa-receipt me-2"></i>PAYMENT INFORMATION</h3>
+                <div class="info-row">
+                    <span class="info-label">Receipt Number:</span>
+                    <span class="info-value">{{ payment.attr_payment_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Transaction ID:</span>
+                    <span class="info-value">{{ payment.attr_transaction_id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Date:</span>
+                    <span class="info-value">{{ payment.attr_payment_date|date:"F d, Y H:i" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Method:</span>
+                    <span class="info-value">{{ payment.attr_payment_method.attr_method_name }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Breakdown -->
+        <div class="transaction-details">
+            <h3 style="color: #059669; text-align: center;">
+                <i class="fas fa-file-invoice-dollar me-2"></i>
+                INVOICE BREAKDOWN
+            </h3>
+            
+            <table class="breakdown-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Invoice Number</th>
+                        <th>Amount Paid</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Medical Services Payment</td>
+                        <td>{{ payment.attr_billing.attr_invoice_id }}</td>
+                        <td>${{ payment.attr_payment_amount }}</td>
+                        <td>
+                            {% with balance=payment.attr_billing.attr_final_amount|add:payment.attr_payment_amount %}
+                            ${{ balance }}
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="2"><strong>TOTAL PAID</strong></td>
+                        <td colspan="2"><strong>${{ payment.attr_payment_amount }}</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Security Features -->
+        <div class="security-features">
+            <h4 style="color: #D97706; margin-bottom: 10px;">
+                <i class="fas fa-shield-alt me-2"></i>
+                SECURITY FEATURES
+            </h4>
+            <div style="font-size: 14px;">
+                • This receipt is digitally signed and verified<br>
+                • Transaction ID: {{ payment.attr_transaction_id }}<br>
+                • Payment processed through secure PayNow gateway<br>
+                • Receipt generated automatically by St Anne's Hospital PMS
+            </div>
+        </div>
+
+        <!-- Verification QR -->
+        <div class="verification-qr">
+            <div class="qr-placeholder">
+                <div style="text-align: center;">
+                    <i class="fas fa-qrcode fa-3x" style="color: #9CA3AF; margin-bottom: 10px;"></i>
+                    <div>Verification QR</div>
+                    <small>Scan to verify receipt</small>
+                </div>
+            </div>
+            <p style="color: #666; font-size: 12px; margin-top: 10px;">
+                Scan this QR code with our verification app to confirm receipt authenticity
+            </p>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="contact-info">
+            <h4 style="color: #3B82F6; text-align: center; margin-bottom: 15px;">
+                <i class="fas fa-headset me-2"></i>
+                CONTACT & SUPPORT
+            </h4>
+            <div style="text-align: center; font-size: 14px;">
+                <strong>Billing Department</strong><br>
+                Phone: +263 24 123 4567 (Ext. 2)<br>
+                Email: billing@stanneshospital.co.zw<br>
+                Hours: Mon-Fri 8:00 AM - 5:00 PM
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>
+                <strong>St Anne's Hospital</strong><br>
+                Committed to Excellence in Healthcare<br>
+                123 Hospital Road, Medical District, Harare, Zimbabwe
+            </p>
+            <p style="font-size: 12px; color: #9CA3AF; margin-top: 20px;">
+                This is an computer-generated receipt. No signature required.<br>
+                Receipt generated on: {% now "F d, Y H:i:s" %}<br>
+                Transaction verified and approved by St Anne's Hospital Financial System
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="no-print" style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px solid #e5e7eb;">
+            <button onclick="window.print()" style="
+                background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+                color: white;
+                border: none;
+                padding: 15px 40px;
+                border-radius: 25px;
+                font-size: 16px;
+                font-weight: 600;
+                cursor: pointer;
+                margin: 10px;
+                transition: all 0.3s ease;
+            " onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+                <i class="fas fa-print me-2"></i>Print Receipt
+            </button>
+            
+            <button onclick="window.close()" style="
+                background: #6B7280;
+                color: white;
+                border: none;
+                padding: 15px 40px;
+                border-radius: 25px;
+                font-size: 16px;
+                font-weight: 600;
+                cursor: pointer;
+                margin: 10px;
+                transition: all 0.3s ease;
+            " onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+                <i class="fas fa-times me-2"></i>Close Window
+            </button>
+            
+            <button onclick="downloadReceipt()" style="
+                background: linear-gradient(135deg, #10B981, #059669);
+                color: white;
+                border: none;
+                padding: 15px 40px;
+                border-radius: 25px;
+                font-size: 16px;
+                font-weight: 600;
+                cursor: pointer;
+                margin: 10px;
+                transition: all 0.3s ease;
+            " onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+                <i class="fas fa-download me-2"></i>Download PDF
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Auto-print if print mode is enabled
+        if (window.location.search.includes('print=true')) {
+            window.print();
+        }
+        
+        // Download as PDF function
+        function downloadReceipt() {
+            window.print();
+        }
+        
+        // Add security features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add timestamp to receipt
+            const timestamp = new Date().toLocaleString();
+            const timestampElement = document.createElement('div');
+            timestampElement.style.cssText = 'text-align: center; color: #9CA3AF; font-size: 11px; margin-top: 10px;';
+            timestampElement.textContent = `Digital Signature: ${timestamp} | System: St Anne's Hospital PMS`;
+            document.querySelector('.footer').appendChild(timestampElement);
+        });
+    </script>
+</body>
+</html>

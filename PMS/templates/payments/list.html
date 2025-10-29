@@ -1,0 +1,595 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Payments{% endblock %}
+
+{% block page_title %}Payment Management{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Payments</h1>
+    <button class="btn-primary flex items-center" onclick="openModal('createPaymentModal')">
+        <i data-feather="credit-card" class="mr-2 w-4 h-4"></i>
+        Record Payment
+    </button>
+</div>
+
+<!-- Payment Overview -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="glass-card p-4 text-center">
+        <div class="text-2xl font-bold text-green-600">
+            ${{ total_payments|default:"0" }}
+        </div>
+        <div class="text-sm text-gray-600">Total Received</div>
+    </div>
+    <div class="glass-card p-4 text-center">
+        <div class="text-2xl font-bold text-blue-600">{{ payments|length }}</div>
+        <div class="text-sm text-gray-600">Total Transactions</div>
+    </div>
+    <div class="glass-card p-4 text-center">
+        <div class="text-2xl font-bold text-purple-600">
+            ${{ average_payment|default:"0" }}
+        </div>
+        <div class="text-sm text-gray-600">Average Payment</div>
+    </div>
+    <div class="glass-card p-4 text-center">
+        <div class="text-2xl font-bold text-orange-600">
+            {{ latest_payment_date|default:"-" }}
+        </div>
+        <div class="text-sm text-gray-600">Last Payment</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">Payment Transactions</h3>
+            <div class="flex space-x-2">
+                <select class="rounded-lg border border-gray-300 px-3 py-1 text-sm">
+                    <option>All Methods</option>
+                    <option>Cash</option>
+                    <option>Credit Card</option>
+                    <option>Debit Card</option>
+                    <option>Insurance</option>
+                    <option>Bank Transfer</option>
+                </select>
+                <input type="month" class="rounded-lg border border-gray-300 px-3 py-1 text-sm">
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Invoice</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Method</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for payment in payments %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ payment.attr_payment_id }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ payment.attr_patient.attr_first_name }} {{ payment.attr_patient.attr_last_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ payment.attr_billing.attr_invoice_id }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-600">
+                            ${{ payment.attr_payment_amount }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ payment.attr_payment_method.attr_method_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ payment.attr_payment_date|date:"M d, Y" }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="viewPayment('{{ payment.attr_payment_id }}')" 
+                                    class="text-blue-600 hover:text-blue-900 mr-3" title="View Details">
+                                <i data-feather="eye" class="w-4 h-4 inline"></i>
+                            </button>
+                            <button onclick="printPayment('{{ payment.attr_payment_id }}')" 
+                                    class="text-purple-600 hover:text-purple-900 mr-3" title="Print Receipt">
+                                <i data-feather="printer" class="w-4 h-4 inline"></i>
+                            </button>
+                            <button onclick="editPayment('{{ payment.attr_payment_id }}')" 
+                                    class="text-green-600 hover:text-green-900 mr-3" title="Edit Payment">
+                                <i data-feather="edit" class="w-4 h-4 inline"></i>
+                            </button>
+                            <button onclick="voidPayment('{{ payment.attr_payment_id }}')" 
+                                    class="text-red-600 hover:text-red-900" title="Void Payment">
+                                <i data-feather="x-circle" class="w-4 h-4 inline"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">No payments found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Payment Modal -->
+<!-- Create Payment Modal -->
+<div id="createPaymentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-4xl mx-4 max-h-90vh overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold text-white">Record Payment</h3>
+            <button type="button" onclick="closeModal('createPaymentModal')" class="text-gray-400 hover:text-white">
+                <i data-feather="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <!-- Progress Steps -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center">
+                <div class="flex-1 flex items-center">
+                    <div class="step-indicator active" data-step="1">1</div>
+                    <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                    <div class="step-indicator" data-step="2">2</div>
+                </div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-gray-400">
+                <span>Payment Details</span>
+                <span>Confirmation</span>
+            </div>
+        </div>
+        
+        <form id="paymentForm">
+            {% csrf_token %}
+            <div id="createPaymentContent">
+                <!-- Step 1: Payment Details -->
+                <div id="step1" class="step-content active">
+                    <h4 class="text-lg font-medium mb-4 text-white">Payment Details</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient *</label>
+                            <select name="attr_patient" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Patient</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.attr_patient_id }}">{{ patient.attr_first_name }} {{ patient.attr_last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Invoice *</label>
+                            <select name="attr_billing" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Invoice</option>
+                                {% for bill in bills %}
+                                <option value="{{ bill.attr_invoice_id }}" data-balance="{{ bill.attr_patient_responsibility }}">
+                                    Invoice #{{ bill.attr_invoice_id }} - Balance: ${{ bill.attr_patient_responsibility }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="text-xs text-gray-400 mt-1" id="invoiceBalance">
+                                <!-- Will show invoice balance -->
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Payment Amount *</label>
+                            <input type="number" name="attr_payment_amount" id="paymentAmount" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required step="0.01" placeholder="0.00" min="0.01">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Payment Method *</label>
+                            <select name="attr_payment_method" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Payment Method</option>
+                                {% for method in payment_methods %}
+                                <option value="{{ method.attr_payment_method_id }}">{{ method.attr_method_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Transaction ID</label>
+                            <input type="text" name="attr_transaction_id" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Transaction reference">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Notes</label>
+                            <textarea name="attr_notes" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Additional payment details..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-6">
+                        <button type="button" class="btn-primary" onclick="nextStep(1)">Next</button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Confirmation -->
+                <div id="step2" class="step-content hidden">
+                    <h4 class="text-lg font-medium mb-4 text-white">Confirmation</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="bg-gray-800 p-4 rounded-lg">
+                            <h5 class="text-lg font-semibold text-white mb-2">Payment Summary</h5>
+                            <div class="space-y-2 text-sm text-gray-300">
+                                <div class="flex justify-between">
+                                    <span>Patient:</span>
+                                    <span id="summaryPatient">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Invoice:</span>
+                                    <span id="summaryInvoice">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Invoice Balance:</span>
+                                    <span id="summaryBalance" class="text-yellow-400">$0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Payment Amount:</span>
+                                    <span id="summaryAmount" class="text-green-400">$0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Remaining Balance:</span>
+                                    <span id="summaryRemaining" class="text-red-400">$0.00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Payment Method:</span>
+                                    <span id="summaryMethod">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between mt-6">
+                        <button type="button" class="btn-secondary" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="savePayment()">Record Payment</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        resetFormSteps();
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+function resetFormSteps() {
+    document.querySelectorAll('.step-content').forEach(step => {
+        step.classList.add('hidden');
+        step.classList.remove('active');
+    });
+    
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('step1').classList.add('active');
+    
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        indicator.classList.remove('active');
+        if (indicator.dataset.step === '1') {
+            indicator.classList.add('active');
+        }
+    });
+    
+    document.getElementById('paymentForm').reset();
+    document.getElementById('invoiceBalance').textContent = '';
+    updatePaymentSummary();
+}
+
+function nextStep(currentStep) {
+    if (validateStep(currentStep)) {
+        updatePaymentSummary();
+        
+        document.getElementById(`step${currentStep}`).classList.add('hidden');
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        
+        const nextStep = currentStep + 1;
+        document.getElementById(`step${nextStep}`).classList.remove('hidden');
+        document.getElementById(`step${nextStep}`).classList.add('active');
+        
+        document.querySelectorAll('.step-indicator').forEach(indicator => {
+            if (parseInt(indicator.dataset.step) <= nextStep) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        });
+    }
+}
+
+function prevStep(currentStep) {
+    document.getElementById(`step${currentStep}`).classList.add('hidden');
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    
+    const prevStep = currentStep - 1;
+    document.getElementById(`step${prevStep}`).classList.remove('hidden');
+    document.getElementById(`step${prevStep}`).classList.add('active');
+    
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        if (parseInt(indicator.dataset.step) <= prevStep) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function validateStep(step) {
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (step === 1) {
+        const patient = document.querySelector('select[name="attr_patient"]').value;
+        const billing = document.querySelector('select[name="attr_billing"]').value;
+        const amount = document.querySelector('input[name="attr_payment_amount"]').value;
+        const paymentMethod = document.querySelector('select[name="attr_payment_method"]').value;
+        
+        if (!patient) {
+            errorMessage = 'Patient selection is required';
+        } else if (!billing) {
+            errorMessage = 'Invoice selection is required';
+        } else if (!amount || parseFloat(amount) <= 0) {
+            errorMessage = 'Valid payment amount is required';
+        } else if (!paymentMethod) {
+            errorMessage = 'Payment method is required';
+        }
+    }
+    
+    if (errorMessage) {
+        showNotification(errorMessage, 'error');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function updatePaymentSummary() {
+    const patientSelect = document.querySelector('select[name="attr_patient"]');
+    const billingSelect = document.querySelector('select[name="attr_billing"]');
+    const amountInput = document.querySelector('input[name="attr_payment_amount"]');
+    const paymentMethodSelect = document.querySelector('select[name="attr_payment_method"]');
+    
+    const selectedBillingOption = billingSelect.options[billingSelect.selectedIndex];
+    const invoiceBalance = selectedBillingOption ? parseFloat(selectedBillingOption.dataset.balance || 0) : 0;
+    const paymentAmount = parseFloat(amountInput.value || 0);
+    const remainingBalance = invoiceBalance - paymentAmount;
+    
+    document.getElementById('summaryPatient').textContent = patientSelect.options[patientSelect.selectedIndex]?.text || '-';
+    document.getElementById('summaryInvoice').textContent = billingSelect.options[billingSelect.selectedIndex]?.text || '-';
+    document.getElementById('summaryBalance').textContent = `$${invoiceBalance.toFixed(2)}`;
+    document.getElementById('summaryAmount').textContent = `$${paymentAmount.toFixed(2)}`;
+    document.getElementById('summaryRemaining').textContent = `$${remainingBalance.toFixed(2)}`;
+    document.getElementById('summaryMethod').textContent = paymentMethodSelect.options[paymentMethodSelect.selectedIndex]?.text || '-';
+}
+
+// Show invoice balance when invoice is selected
+document.addEventListener('DOMContentLoaded', function() {
+    const billingSelect = document.querySelector('select[name="attr_billing"]');
+    const invoiceBalanceDiv = document.getElementById('invoiceBalance');
+    
+    if (billingSelect && invoiceBalanceDiv) {
+        billingSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption && selectedOption.value) {
+                const balance = parseFloat(selectedOption.dataset.balance || 0);
+                invoiceBalanceDiv.textContent = `Invoice Balance: $${balance.toFixed(2)}`;
+                invoiceBalanceDiv.className = 'text-xs text-yellow-400 mt-1';
+            } else {
+                invoiceBalanceDiv.textContent = '';
+            }
+        });
+    }
+});
+
+function savePayment() {
+    if (!validateStep(1)) { // Only 1 step to validate now
+        return;
+    }
+
+    const formData = new FormData(document.getElementById('paymentForm'));
+    
+    fetch('{% url "payment_create" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Payment recorded successfully!', 'success');
+            closeModal('createPaymentModal');
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            if (data.errors) {
+                let errorMessages = [];
+                for (const field in data.errors) {
+                    errorMessages.push(data.errors[field][0].message);
+                }
+                showNotification('Error: ' + errorMessages.join(', '), 'error');
+            } else if (data.error) {
+                showNotification('Error: ' + data.error, 'error');
+            } else {
+                showNotification('Error recording payment', 'error');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while recording the payment', 'error');
+    });
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-blue-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5 mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+    
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+// Close modal when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    const modals = document.querySelectorAll('[id$="Modal"]');
+    modals.forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal(this.id);
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden')) {
+                    closeModal(modal.id);
+                }
+            });
+        }
+    });
+});
+
+
+function viewPayment(paymentId) {
+    // Redirect to payment detail page or show in modal
+    window.open(`/payments/${paymentId}/`, '_blank');
+}
+
+function editPayment(paymentId) {
+    // You can implement edit functionality here
+    showNotification('Edit payment functionality coming soon!', 'info');
+    
+    // For now, you can redirect to an edit page:
+    // window.location.href = `/payments/${paymentId}/edit/`;
+}
+
+function voidPayment(paymentId) {
+    if (confirm('Are you sure you want to void this payment? This action cannot be undone.')) {
+        fetch(`/payments/${paymentId}/void/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('Payment voided successfully!', 'success');
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showNotification('Error voiding payment: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while voiding the payment', 'error');
+        });
+    }
+}
+
+function printPayment(paymentId) {
+    // Open print receipt in new window
+    const printWindow = window.open(`/payments/${paymentId}/receipt/`, '_blank');
+    
+    // Alternative: Show success message and let the receipt page handle printing
+    showNotification('Opening receipt for printing...', 'info');
+    
+    // If you want auto-print, you can add a parameter and handle it in the receipt view
+    // window.open(`/payments/${paymentId}/receipt/?print=true`, '_blank');
+}
+</script>
+
+<style>
+.step-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #4B5563;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.step-indicator.active {
+    background-color: #3B82F6;
+}
+
+.step-content {
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #3B82F6;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #2563EB;
+}
+
+.btn-secondary {
+    background-color: #6B7280;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #4B5563;
+}
+
+.glass-modal {
+    background: rgba(30, 41, 59, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+</style>
+{% endblock %}

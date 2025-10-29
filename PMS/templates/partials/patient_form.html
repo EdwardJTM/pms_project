@@ -1,0 +1,604 @@
+<!-- Multi-step Patient Form -->
+<div id="patientFormContainer">
+    <!-- Progress Steps -->
+    <div class="mb-6">
+        <div class="flex justify-between items-center">
+            <div class="flex-1 flex items-center">
+                <div class="step-indicator active" data-step="1">1</div>
+                <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                <div class="step-indicator" data-step="2">2</div>
+                <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                <div class="step-indicator" data-step="3">3</div>
+                <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                <div class="step-indicator" data-step="4">4</div>
+            </div>
+        </div>
+        <div class="flex justify-between mt-2 text-xs text-gray-400">
+            <span>Personal Info</span>
+            <span>Contact Details</span>
+            <span>Emergency Contact</span>
+            <span>Medical Info</span>
+        </div>
+    </div>
+
+    <form method="post" id="patientForm">
+        {% csrf_token %}
+        
+        <!-- Step 1: Personal Information -->
+        <div id="step1" class="step-content active">
+            <h4 class="text-lg font-medium mb-4 text-white">Personal Information</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- First Name -->
+                <div class="mb-3">
+                    <label for="id_attr_first_name" class="block text-sm font-medium text-white mb-1">
+                        First Name <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_first_name" id="id_attr_first_name" 
+                           value="{{ form.attr_first_name.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_first_name.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_first_name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Last Name -->
+                <div class="mb-3">
+                    <label for="id_attr_last_name" class="block text-sm font-medium text-white mb-1">
+                        Last Name <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_last_name" id="id_attr_last_name"
+                           value="{{ form.attr_last_name.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_last_name.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_last_name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="mb-3">
+                    <label for="id_attr_date_of_birth" class="block text-sm font-medium text-white mb-1">
+                        Date of Birth <span class="text-red-400">*</span>
+                    </label>
+                    <input type="date" name="attr_date_of_birth" id="id_attr_date_of_birth"
+                           value="{{ form.attr_date_of_birth.value|date:'Y-m-d'|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_date_of_birth.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_date_of_birth.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Gender -->
+                <div class="mb-3">
+                    <label for="id_attr_gender" class="block text-sm font-medium text-white mb-1">
+                        Gender <span class="text-red-400">*</span>
+                    </label>
+                    <select name="attr_gender" id="id_attr_gender" class="modern-select" required>
+                        <option value="">Select Gender</option>
+                        {% for gender in genders %}
+                            <option value="{{ gender.attr_gender_id }}" {% if form.attr_gender.value == gender.attr_gender_id %}selected{% endif %}>
+                                {{ gender.attr_gender_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.attr_gender.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_gender.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Marital Status -->
+                <div class="mb-3">
+                    <label for="id_attr_marital_status" class="block text-sm font-medium text-white mb-1">
+                        Marital Status
+                    </label>
+                    <select name="attr_marital_status" id="id_attr_marital_status" class="modern-select">
+                        <option value="">Select Marital Status</option>
+                        {% for status in marital_statuses %}
+                            <option value="{{ status.attr_marital_status_id }}" {% if form.attr_marital_status.value == status.attr_marital_status_id %}selected{% endif %}>
+                                {{ status.attr_status_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.attr_marital_status.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_marital_status.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Preferred Language -->
+                <div class="mb-3">
+                    <label for="id_attr_preferred_language" class="block text-sm font-medium text-white mb-1">
+                        Preferred Language
+                    </label>
+                    <input type="text" name="attr_preferred_language" id="id_attr_preferred_language"
+                           value="{{ form.attr_preferred_language.value|default:'English' }}"
+                           class="modern-input">
+                    {% if form.attr_preferred_language.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_preferred_language.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex justify-end mt-6">
+                <button type="button" class="btn-primary" onclick="nextStep(1)">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Contact Details -->
+        <div id="step2" class="step-content hidden">
+            <h4 class="text-lg font-medium mb-4 text-white">Contact Details</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Email -->
+                <div class="mb-3 md:col-span-2">
+                    <label for="id_attr_email" class="block text-sm font-medium text-white mb-1">
+                        Email Address <span class="text-red-400">*</span>
+                    </label>
+                    <input type="email" name="attr_email" id="id_attr_email"
+                           value="{{ form.attr_email.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_email.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_email.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Primary Phone -->
+                <div class="mb-3">
+                    <label for="id_attr_phone_primary" class="block text-sm font-medium text-white mb-1">
+                        Primary Phone <span class="text-red-400">*</span>
+                    </label>
+                    <input type="tel" name="attr_phone_primary" id="id_attr_phone_primary"
+                           value="{{ form.attr_phone_primary.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_phone_primary.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_phone_primary.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Address Line 1 -->
+                <div class="mb-3">
+                    <label for="id_attr_address_line1" class="block text-sm font-medium text-white mb-1">
+                        Address Line 1 <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_address_line1" id="id_attr_address_line1"
+                           value="{{ form.attr_address_line1.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_address_line1.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_address_line1.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- City -->
+                <div class="mb-3">
+                    <label for="id_attr_city" class="block text-sm font-medium text-white mb-1">
+                        City <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_city" id="id_attr_city"
+                           value="{{ form.attr_city.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_city.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_city.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Country -->
+                <div class="mb-3">
+                    <label for="id_attr_country" class="block text-sm font-medium text-white mb-1">
+                        Country <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_country" id="id_attr_country"
+                           value="{{ form.attr_country.value|default:'Zimbabwe' }}"
+                           class="modern-input" required readonly>
+                    {% if form.attr_country.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_country.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Occupation -->
+                <div class="mb-3">
+                    <label for="id_attr_occupation" class="block text-sm font-medium text-white mb-1">
+                        Occupation
+                    </label>
+                    <input type="text" name="attr_occupation" id="id_attr_occupation"
+                           value="{{ form.attr_occupation.value|default:'' }}"
+                           class="modern-input">
+                    {% if form.attr_occupation.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_occupation.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Employer -->
+                <div class="mb-3">
+                    <label for="id_attr_employer" class="block text-sm font-medium text-white mb-1">
+                        Employer
+                    </label>
+                    <input type="text" name="attr_employer" id="id_attr_employer"
+                           value="{{ form.attr_employer.value|default:'' }}"
+                           class="modern-input">
+                    {% if form.attr_employer.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_employer.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex justify-between mt-6">
+                <button type="button" class="btn-secondary" onclick="prevStep(2)">Previous</button>
+                <button type="button" class="btn-primary" onclick="nextStep(2)">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Emergency Contact -->
+        <div id="step3" class="step-content hidden">
+            <h4 class="text-lg font-medium mb-4 text-white">Emergency Contact Information</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Emergency Contact Name -->
+                <div class="mb-3">
+                    <label for="id_attr_emergency_contact_name" class="block text-sm font-medium text-white mb-1">
+                        Emergency Contact Name <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_emergency_contact_name" id="id_attr_emergency_contact_name"
+                           value="{{ form.attr_emergency_contact_name.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_emergency_contact_name.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_emergency_contact_name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Emergency Contact Phone -->
+                <div class="mb-3">
+                    <label for="id_attr_emergency_contact_phone" class="block text-sm font-medium text-white mb-1">
+                        Emergency Contact Phone <span class="text-red-400">*</span>
+                    </label>
+                    <input type="tel" name="attr_emergency_contact_phone" id="id_attr_emergency_contact_phone"
+                           value="{{ form.attr_emergency_contact_phone.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_emergency_contact_phone.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_emergency_contact_phone.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Emergency Contact Relationship -->
+                <div class="mb-3 md:col-span-2">
+                    <label for="id_attr_emergency_contact_relationship" class="block text-sm font-medium text-white mb-1">
+                        Emergency Contact Relationship <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" name="attr_emergency_contact_relationship" id="id_attr_emergency_contact_relationship"
+                           value="{{ form.attr_emergency_contact_relationship.value|default:'' }}"
+                           class="modern-input" required>
+                    {% if form.attr_emergency_contact_relationship.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_emergency_contact_relationship.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex justify-between mt-6">
+                <button type="button" class="btn-secondary" onclick="prevStep(3)">Previous</button>
+                <button type="button" class="btn-primary" onclick="nextStep(3)">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Medical Information -->
+        <div id="step4" class="step-content hidden">
+            <h4 class="text-lg font-medium mb-4 text-white">Medical Information</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Blood Type -->
+                <div class="mb-3">
+                    <label for="id_attr_blood_type" class="block text-sm font-medium text-white mb-1">
+                        Blood Type
+                    </label>
+                    <select name="attr_blood_type" id="id_attr_blood_type" class="modern-select">
+                        <option value="">Select Blood Type</option>
+                        {% for blood_type in blood_types %}
+                            <option value="{{ blood_type.attr_blood_type_id }}" {% if form.attr_blood_type.value == blood_type.attr_blood_type_id %}selected{% endif %}>
+                                {{ blood_type.attr_blood_type_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.attr_blood_type.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_blood_type.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Allergies -->
+                <div class="mb-3 md:col-span-2">
+                    <label for="id_attr_allergies" class="block text-sm font-medium text-white mb-1">
+                        Allergies
+                    </label>
+                    <textarea name="attr_allergies" id="id_attr_allergies" rows="3"
+                              class="modern-textarea"
+                              placeholder="List any known allergies or 'None'...">{{ form.attr_allergies.value|default:'' }}</textarea>
+                    {% if form.attr_allergies.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_allergies.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Chronic Conditions -->
+                <div class="mb-3 md:col-span-2">
+                    <label for="id_attr_chronic_conditions" class="block text-sm font-medium text-white mb-1">
+                        Chronic Conditions
+                    </label>
+                    <textarea name="attr_chronic_conditions" id="id_attr_chronic_conditions" rows="3"
+                              class="modern-textarea"
+                              placeholder="List any chronic conditions...">{{ form.attr_chronic_conditions.value|default:'' }}</textarea>
+                    {% if form.attr_chronic_conditions.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_chronic_conditions.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Current Medications -->
+                <div class="mb-3 md:col-span-2">
+                    <label for="id_attr_current_medications" class="block text-sm font-medium text-white mb-1">
+                        Current Medications
+                    </label>
+                    <textarea name="attr_current_medications" id="id_attr_current_medications" rows="3"
+                              class="modern-textarea"
+                              placeholder="List current medications with dosages...">{{ form.attr_current_medications.value|default:'' }}</textarea>
+                    {% if form.attr_current_medications.errors %}
+                    <div class="text-red-300 text-xs mt-1">{{ form.attr_current_medications.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex justify-between mt-6">
+                <button type="button" class="btn-secondary" onclick="prevStep(4)">Previous</button>
+                <button type="button" class="btn-primary" onclick="savePatient()">
+                    {% if object %}Update Patient{% else %}Save Patient{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Step navigation functions
+function nextStep(currentStep) {
+    // Validate current step before proceeding
+    if (validateStep(currentStep)) {
+        // Hide current step
+        document.getElementById(`step${currentStep}`).classList.add('hidden');
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        
+        // Show next step
+        const nextStep = currentStep + 1;
+        document.getElementById(`step${nextStep}`).classList.remove('hidden');
+        document.getElementById(`step${nextStep}`).classList.add('active');
+        
+        // Update progress indicators
+        document.querySelectorAll('.step-indicator').forEach(indicator => {
+            if (parseInt(indicator.dataset.step) <= nextStep) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        });
+    }
+}
+
+function prevStep(currentStep) {
+    // Hide current step
+    document.getElementById(`step${currentStep}`).classList.add('hidden');
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    
+    // Show previous step
+    const prevStep = currentStep - 1;
+    document.getElementById(`step${prevStep}`).classList.remove('hidden');
+    document.getElementById(`step${prevStep}`).classList.add('active');
+    
+    // Update progress indicators
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        if (parseInt(indicator.dataset.step) <= prevStep) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function validateStep(step) {
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (step === 1) {
+        const firstName = document.querySelector('input[name="attr_first_name"]').value;
+        const lastName = document.querySelector('input[name="attr_last_name"]').value;
+        const dob = document.querySelector('input[name="attr_date_of_birth"]').value;
+        const gender = document.querySelector('select[name="attr_gender"]').value;
+        
+        if (!firstName.trim()) {
+            errorMessage = 'First name is required';
+        } else if (!lastName.trim()) {
+            errorMessage = 'Last name is required';
+        } else if (!dob) {
+            errorMessage = 'Date of birth is required';
+        } else if (!gender) {
+            errorMessage = 'Gender is required';
+        }
+    } else if (step === 2) {
+        const email = document.querySelector('input[name="attr_email"]').value;
+        const phone = document.querySelector('input[name="attr_phone_primary"]').value;
+        const address = document.querySelector('input[name="attr_address_line1"]').value;
+        const city = document.querySelector('input[name="attr_city"]').value;
+        
+        if (!email.trim()) {
+            errorMessage = 'Email is required';
+        } else if (!phone.trim()) {
+            errorMessage = 'Primary phone number is required';
+        } else if (!address.trim()) {
+            errorMessage = 'Address line 1 is required';
+        } else if (!city.trim()) {
+            errorMessage = 'City is required';
+        }
+    } else if (step === 3) {
+        const emergencyName = document.querySelector('input[name="attr_emergency_contact_name"]').value;
+        const emergencyPhone = document.querySelector('input[name="attr_emergency_contact_phone"]').value;
+        const emergencyRelationship = document.querySelector('input[name="attr_emergency_contact_relationship"]').value;
+        
+        if (!emergencyName.trim()) {
+            errorMessage = 'Emergency contact name is required';
+        } else if (!emergencyPhone.trim()) {
+            errorMessage = 'Emergency contact phone is required';
+        } else if (!emergencyRelationship.trim()) {
+            errorMessage = 'Emergency contact relationship is required';
+        }
+    }
+    
+    if (errorMessage) {
+        showNotification(errorMessage, 'error');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function savePatient() {
+    // Validate step 4
+    if (!validateStep(4)) {
+        return;
+    }
+
+    // Collect all form data
+    const formData = new FormData(document.getElementById('patientForm'));
+    
+    // Determine the URL based on whether we're creating or updating
+    const url = '{% if object %}/patients/update/{{ object.attr_patient_id }}/{% else %}/patients/create/{% endif %}';
+    
+    // Send data to server
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('{% if object %}Patient updated successfully!{% else %}Patient created successfully!{% endif %}', 'success');
+            closeModal('{% if object %}editPatientModal{% else %}createPatientModal{% endif %}');
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            // Handle form errors
+            if (data.errors) {
+                let errorMessages = [];
+                for (const field in data.errors) {
+                    errorMessages.push(data.errors[field][0].message);
+                }
+                showNotification('Error: ' + errorMessages.join(', '), 'error');
+            } else {
+                showNotification('Error saving patient', 'error');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while saving the patient', 'error');
+    });
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-blue-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5 mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+    
+    // Initialize Feather icons
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+</script>
+
+<style>
+.step-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #4B5563;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.step-indicator.active {
+    background-color: #3B82F6;
+}
+
+.step-content {
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #3B82F6;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #2563EB;
+}
+
+.btn-secondary {
+    background-color: #6B7280;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #4B5563;
+}
+
+.modern-input, .modern-select, .modern-textarea {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+    transition: all 0.2s;
+}
+
+.modern-input:focus, .modern-select:focus, .modern-textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.modern-input::placeholder, .modern-textarea::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.modern-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.hidden {
+    display: none;
+}
+</style>

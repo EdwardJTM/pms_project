@@ -1,0 +1,569 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bed Management - St Anne's Hospital{% endblock %}
+
+{% block page_title %}Bed Management & Assignment{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Bed Management Header -->
+    <div class="row mb-6">
+        <div class="col-12">
+            <div class="card bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h2 class="card-title mb-2">
+                                <i class="fas fa-bed me-3"></i>
+                                Hospital Bed Management
+                            </h2>
+                            <p class="card-text opacity-90 mb-0">
+                                Real-time bed occupancy tracking and patient assignment
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-light btn-lg me-2" data-bs-toggle="modal" data-bs-target="#assignBedModal">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Assign Patient
+                            </button>
+                            <button class="btn btn-outline-light btn-lg" data-bs-toggle="modal" data-bs-target="#addBedModal">
+                                <i class="fas fa-plus me-2"></i>
+                                Add New Bed
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rest of your existing template remains the same -->
+    <!-- Bed Statistics -->
+    <div class="row mb-6">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Beds
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ beds|length }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bed fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Available Beds
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ available_beds }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Occupied Beds
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ occupied_beds }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-procedures fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Occupancy Rate
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {% widthratio occupied_beds beds|length 100 %}%
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-percentage fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bed Grid View -->
+    <div class="row mb-6">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 text-gray-800">
+                        <i class="fas fa-th me-2"></i>
+                        Bed Layout Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Ward Navigation -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <nav>
+                                <div class="nav nav-tabs" id="wardTabs" role="tablist">
+                                    {% for ward in ward_list %}
+                                    <button class="nav-link {% if forloop.first %}active{% endif %}" 
+                                            data-bs-toggle="tab" 
+                                            data-bs-target="#{{ ward|slugify }}" 
+                                            type="button">
+                                        {{ ward }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </nav>
+                        </div>
+                    </div>
+
+                    <!-- Bed Cards -->
+                    <div class="tab-content" id="wardTabsContent">
+                        {% for ward in ward_list %}
+                        <div class="tab-pane fade show {% if forloop.first %}active{% endif %}" id="{{ ward|slugify }}">
+                            <div class="row">
+                                {% for bed in beds %}
+                                {% if bed.attr_ward == ward %}
+                                <div class="col-xl-3 col-md-4 col-sm-6 mb-4">
+                                    <div class="card h-100 {% if bed.attr_is_occupied %}border-warning{% else %}border-success{% endif %}">
+                                        <div class="card-header {% if bed.attr_is_occupied %}bg-warning{% else %}bg-success{% endif %} text-white py-2">
+                                            <h6 class="card-title mb-0 text-center">
+                                                <i class="fas fa-bed me-2"></i>
+                                                {{ bed.attr_bed_number }}
+                                            </h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="text-center mb-3">
+                                                <i class="fas fa-{% if bed.attr_is_occupied %}procedures text-warning{% else %}bed text-success{% endif %} fa-3x"></i>
+                                            </div>
+                                            <p class="card-text text-center">
+                                                <strong>Room:</strong> {{ bed.attr_room_number }}<br>
+                                                <strong>Ward:</strong> {{ bed.attr_ward }}<br>
+                                                <strong>Type:</strong> {{ bed.attr_bed_type }}<br>
+                                                <span class="badge {% if bed.attr_is_occupied %}bg-warning{% else %}bg-success{% endif %}">
+                                                    {% if bed.attr_is_occupied %}Occupied{% else %}Available{% endif %}
+                                                </span>
+                                            </p>
+                                            {% if bed.attr_is_occupied %}
+                                            {% with admission=bed.admissions.first %}
+                                            {% if admission %}
+                                            <div class="alert alert-warning py-2">
+                                                <small>
+                                                    <strong>Patient:</strong> {{ admission.attr_patient.attr_first_name }} {{ admission.attr_patient.attr_last_name }}<br>
+                                                    <strong>Admitted:</strong> {{ admission.attr_admission_date|date:"M d" }}
+                                                </small>
+                                            </div>
+                                            {% endif %}
+                                            {% endwith %}
+                                            {% endif %}
+                                        </div>
+                                        <div class="card-footer bg-transparent text-center">
+                                            {% if bed.attr_is_occupied %}
+                                            <button class="btn btn-sm btn-outline-warning" disabled>
+                                                <i class="fas fa-user-clock"></i> Occupied
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-sm btn-success assign-bed-btn" data-bed-id="{{ bed.attr_bed_id }}">
+                                                <i class="fas fa-user-plus"></i> Assign
+                                            </button>
+                                            {% endif %}
+                                            <button class="btn btn-sm btn-outline-info edit-bed-btn" data-bed-id="{{ bed.attr_bed_id }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bed List Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-white py-3">
+                    <h5 class="card-title mb-0 text-gray-800">
+                        <i class="fas fa-list me-2"></i>
+                        Detailed Bed List
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Bed Number</th>
+                                    <th>Room</th>
+                                    <th>Ward</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Current Patient</th>
+                                    <th>Admission Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bed in beds %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ bed.attr_bed_number }}</strong>
+                                    </td>
+                                    <td>{{ bed.attr_room_number }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ bed.attr_ward }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ bed.attr_bed_type }}</span>
+                                    </td>
+                                    <td>
+                                        {% if bed.attr_is_occupied %}
+                                        <span class="badge bg-warning">Occupied</span>
+                                        {% else %}
+                                        <span class="badge bg-success">Available</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if bed.attr_is_occupied %}
+                                        {% with admission=bed.admissions.first %}
+                                        {% if admission %}
+                                        {{ admission.attr_patient.attr_first_name }} {{ admission.attr_patient.attr_last_name }}
+                                        {% endif %}
+                                        {% endwith %}
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if bed.attr_is_occupied %}
+                                        {% with admission=bed.admissions.first %}
+                                        {% if admission %}
+                                        {{ admission.attr_admission_date|date:"M d, Y" }}
+                                        {% endif %}
+                                        {% endwith %}
+                                        {% else %}
+                                        <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            {% if bed.attr_is_occupied %}
+                                            <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#bedDetailsModal{{ bed.attr_bed_id }}">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% else %}
+                                            <button class="btn btn-sm btn-success assign-bed-btn" data-bed-id="{{ bed.attr_bed_id }}">
+                                                <i class="fas fa-user-plus"></i> Assign
+                                            </button>
+                                            {% endif %}
+                                            <button class="btn btn-sm btn-outline-primary edit-bed-btn" data-bed-id="{{ bed.attr_bed_id }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Bed Modal -->
+<div class="modal fade" id="addBedModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="addBedModalContent">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+</div>
+
+<!-- Edit Bed Modal -->
+<div class="modal fade" id="editBedModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="editBedModalContent">
+            <!-- Content will be loaded via AJAX -->
+        </div>
+    </div>
+</div>
+
+<!-- Assign Bed Modal -->
+<div class="modal fade" id="assignBedModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Assign Patient to Bed
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <!-- In the assign bed modal form, update the form to ensure proper data submission -->
+            <form id="assignBedForm" method="POST" action="{% url 'assign_bed' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Select Patient *</label>
+                            <select name="attr_patient" class="form-select" required id="patientSelect">
+                                <option value="">Choose a patient...</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.attr_patient_id }}">
+                                    {{ patient.attr_first_name }} {{ patient.attr_last_name }} ({{ patient.attr_patient_id }})
+                                </option>
+                                {% empty %}
+                                <option value="">No patients available</option>
+                                {% endfor %}
+                            </select>
+                            {% if not patients %}
+                            <div class="text-danger small mt-1">No patients found. Please create patients first.</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Available Beds *</label>
+                            <select name="attr_bed" class="form-select" required id="bedSelect">
+                                <option value="">Select available bed...</option>
+                                {% for bed in beds %}
+                                {% if not bed.attr_is_occupied %}
+                                <option value="{{ bed.attr_bed_id }}">
+                                    {{ bed.attr_bed_number }} - {{ bed.attr_room_number }} ({{ bed.attr_ward }})
+                                </option>
+                                {% endif %}
+                                {% empty %}
+                                <option value="">No beds available</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Admission Date & Time *</label>
+                            <input type="datetime-local" name="attr_admission_date" class="form-control" required id="admissionDate">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority Level</label>
+                            <select name="attr_priority" class="form-select">
+                                <option value="LOW">Low</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HIGH">High</option>
+                                <option value="EMERGENCY">Emergency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reason for Admission *</label>
+                        <textarea name="attr_reason" class="form-control" rows="3" placeholder="Reason for patient admission..." required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea name="attr_notes" class="form-control" rows="2" placeholder="Any additional notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="assignBedSubmit">
+                        <i class="fas fa-save me-2"></i>
+                        Assign Bed
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+// Replace the entire extra_js section in beds/list.html
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Bed management page loaded');
+    
+    // Set current datetime for admission
+    const now = new Date();
+    const timezoneOffset = now.getTimezoneOffset() * 60000;
+    const localISOTime = new Date(now - timezoneOffset).toISOString().slice(0, 16);
+    const admissionDateInput = document.querySelector('input[name="attr_admission_date"]');
+    if (admissionDateInput) {
+        admissionDateInput.value = localISOTime;
+    }
+
+    // Simple notification function
+    function showNotification(message, type = 'info') {
+        console.log(`Notification: ${message} (${type})`);
+        
+        const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle';
+        
+        const alertHtml = `
+            <div class="alert ${alertClass} alert-dismissible fade show position-fixed" 
+                 style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+                <i class="fas ${icon} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        // Remove any existing notifications
+        const existingAlerts = document.querySelectorAll('.alert.position-fixed');
+        existingAlerts.forEach(alert => alert.remove());
+        
+        // Add new notification
+        document.body.insertAdjacentHTML('beforeend', alertHtml);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            const alert = document.querySelector('.alert.position-fixed');
+            if (alert) {
+                alert.remove();
+            }
+        }, 5000);
+    }
+
+    // CSRF token helper function
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Assign bed buttons
+    document.querySelectorAll('.assign-bed-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const bedId = this.getAttribute('data-bed-id');
+            console.log(`Assign bed button clicked for bed: ${bedId}`);
+            document.querySelector('select[name="attr_bed"]').value = bedId;
+            $('#assignBedModal').modal('show');
+        });
+    });
+
+    // Form submission for bed assignment
+    const assignBedForm = document.getElementById('assignBedForm');
+    if (assignBedForm) {
+        assignBedForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Bed assignment form submitted');
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Assigning...';
+            
+            const formData = new FormData(this);
+            
+            console.log('Form data to be submitted:');
+            for (let [key, value] of formData.entries()) {
+                console.log(`  ${key}: ${value}`);
+            }
+            
+            // Get CSRF token
+            const csrfToken = getCookie('csrftoken');
+            console.log(`CSRF Token: ${csrfToken ? 'Found' : 'Not found'}`);
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': csrfToken
+                }
+            })
+            .then(response => {
+                console.log(`Response status: ${response.status}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Server response:', data);
+                if (data.success) {
+                    showNotification(data.message || 'Bed assigned successfully!', 'success');
+                    $('#assignBedModal').modal('hide');
+                    // Reset form
+                    this.reset();
+                    // Set date again after reset
+                    if (admissionDateInput) {
+                        admissionDateInput.value = localISOTime;
+                    }
+                    // Reload page after short delay
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    const errorMsg = data.error || 'Please check the form and try again.';
+                    showNotification('Error: ' + errorMsg, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                showNotification('Network error: Could not connect to server. Please check your connection and try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            });
+        });
+    } else {
+        console.error('Assign bed form not found!');
+    }
+
+    // Test function to check if JavaScript is working
+    console.log('Bed management JavaScript loaded successfully');
+});
+</script>
+{% endblock %}

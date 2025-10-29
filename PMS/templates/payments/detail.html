@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment {{ payment.attr_payment_id }} - St Anne's{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Payment Details</h1>
+    <div>
+        <button onclick="window.print()" class="btn-primary mr-2">
+            <i data-feather="printer" class="mr-2 w-4 h-4"></i>
+            Print Receipt
+        </button>
+        <a href="{% url 'payments_list' %}" class="btn-secondary">
+            Back to Payments
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Payment Information -->
+    <div class="lg:col-span-2">
+        <div class="card">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4">Payment Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Payment ID</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_payment_id }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Payment Date</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_payment_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Amount</label>
+                        <p class="mt-1 text-lg font-semibold text-green-600">${{ payment.attr_payment_amount }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Payment Method</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_payment_method.attr_method_name }}</p>
+                    </div>
+                    {% if payment.attr_transaction_id %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Transaction ID</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_transaction_id }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                {% if payment.attr_notes %}
+                <div class="mt-4">
+                    <label class="block text-sm font-medium text-gray-500">Notes</label>
+                    <p class="mt-1 text-sm text-gray-900">{{ payment.attr_notes }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Patient Information -->
+        <div class="card mt-6">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4">Patient Information</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Patient Name</label>
+                        <p class="mt-1 text-sm text-gray-900">
+                            {{ payment.attr_patient.attr_first_name }} {{ payment.attr_patient.attr_last_name }}
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Patient ID</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_patient.attr_patient_id }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Email</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_patient.attr_email }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Phone</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_patient.attr_phone_primary }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Billing Information -->
+    <div class="lg:col-span-1">
+        <div class="card">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold mb-4">Invoice Information</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Invoice Number</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_billing.attr_invoice_id }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Billing Date</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_billing.attr_billing_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Due Date</label>
+                        <p class="mt-1 text-sm text-gray-900">{{ payment.attr_billing.attr_due_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Invoice Amount</label>
+                        <p class="mt-1 text-sm text-gray-900">${{ payment.attr_billing.attr_final_amount }}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-500">Payment Status</label>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                            {% if payment.attr_billing.attr_payment_status == 'PAID' %}bg-green-100 text-green-800
+                            {% elif payment.attr_billing.attr_payment_status == 'PENDING' %}bg-yellow-100 text-yellow-800
+                            {% elif payment.attr_billing.attr_payment_status == 'OVERDUE' %}bg-red-100 text-red-800
+                            {% elif payment.attr_billing.attr_payment_status == 'PARTIAL' %}bg-blue-100 text-blue-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ payment.attr_billing.attr_payment_status }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Payment History for this Invoice -->
+                <div class="mt-6">
+                    <h4 class="text-md font-semibold mb-3">Payment History</h4>
+                    <div class="space-y-2">
+                        {% for pmt in payment.attr_billing.payments.all %}
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                            <div>
+                                <span class="text-sm font-medium">{{ pmt.attr_payment_date|date:"M d" }}</span>
+                                <span class="text-xs text-gray-500 ml-2">{{ pmt.attr_payment_method.attr_method_name }}</span>
+                            </div>
+                            <span class="text-sm font-medium text-green-600">${{ pmt.attr_payment_amount }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #e5e7eb !important;
+    }
+}
+</style>
+{% endblock %}

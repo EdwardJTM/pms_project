@@ -1,0 +1,490 @@
+{% extends 'base.html' %}
+
+{% block title %}St Anne's - Medical Records{% endblock %}
+
+{% block page_title %}Medical Records{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Medical Records</h1>
+    <button class="btn-primary flex items-center" onclick="openModal('createMedicalRecordModal')">
+        <i data-feather="file-plus" class="mr-2 w-4 h-4"></i>
+        Add Medical Record
+    </button>
+</div>
+
+<!-- Search and Filter -->
+<div class="card p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+            <input type="text" placeholder="Search by patient name..." class="w-full rounded-lg border border-gray-300 px-3 py-2">
+        </div>
+        <div>
+            <select class="w-full rounded-lg border border-gray-300 px-3 py-2">
+                <option>All Doctors</option>
+                <!-- Add doctor options dynamically -->
+            </select>
+        </div>
+        <div>
+            <input type="date" class="w-full rounded-lg border border-gray-300 px-3 py-2">
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="p-6">
+        <h3 class="text-lg font-semibold mb-4">Medical Records</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Record ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Doctor</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Diagnosis</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for record in records %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ record.attr_record_id }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ record.attr_patient.attr_first_name }} {{ record.attr_patient.attr_last_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            Dr. {{ record.attr_doctor.attr_first_name }} {{ record.attr_doctor.attr_last_name }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ record.attr_created_at|date:"M d, Y" }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ record.attr_diagnosis|default:"-"|truncatewords:5 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button class="text-blue-600 hover:text-blue-900 mr-3">View</button>
+                            <button class="text-green-600 hover:text-green-900 mr-3">Edit</button>
+                            <button class="text-red-600 hover:text-red-900">Delete</button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">No medical records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Create Medical Record Modal -->
+<div id="createMedicalRecordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+    <div class="glass-modal p-6 rounded-2xl w-full max-w-4xl mx-4 max-h-90vh overflow-y-auto">
+        <h3 class="text-xl font-semibold mb-4 text-white">Create Medical Record</h3>
+        
+        <!-- Progress Steps -->
+        <div class="mb-6">
+            <div class="flex justify-between items-center">
+                <div class="flex-1 flex items-center">
+                    <div class="step-indicator active" data-step="1">1</div>
+                    <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                    <div class="step-indicator" data-step="2">2</div>
+                    <div class="flex-1 h-1 bg-gray-600 mx-2"></div>
+                    <div class="step-indicator" data-step="3">3</div>
+                </div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-gray-400">
+                <span>Patient Info</span>
+                <span>Vital Signs</span>
+                <span>Clinical Notes</span>
+            </div>
+        </div>
+        
+        <form id="medicalRecordForm">
+            {% csrf_token %}
+            <div id="createMedicalRecordContent">
+                <!-- Step 1: Patient & Appointment Information -->
+                <div id="step1" class="step-content active">
+                    <h4 class="text-lg font-medium mb-4 text-white">Patient & Appointment Information</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Patient *</label>
+                            <select name="attr_patient" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Patient</option>
+                                {% for patient in patients %}
+                                <option value="{{ patient.attr_patient_id }}">{{ patient.attr_first_name }} {{ patient.attr_last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Doctor *</label>
+                            <select name="attr_doctor" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">Select Doctor</option>
+                                {% for doctor in doctors %}
+                                <option value="{{ doctor.attr_staff_id }}">Dr. {{ doctor.attr_first_name }} {{ doctor.attr_last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Appointment (Optional)</label>
+                            <select name="attr_appointment" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Appointment</option>
+                                {% for appointment in appointments %}
+                                <option value="{{ appointment.attr_appointment_id }}">{{ appointment.attr_appointment_date }} - {{ appointment.attr_patient.attr_first_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-6">
+                        <button type="button" class="btn-primary" onclick="nextStep(1)">Next</button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Vital Signs -->
+                <div id="step2" class="step-content hidden">
+                    <h4 class="text-lg font-medium mb-4 text-white">Vital Signs</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Temperature (°C)</label>
+                            <input type="number" name="attr_temperature" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" step="0.1" placeholder="36.5">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">BP Systolic</label>
+                            <input type="number" name="attr_blood_pressure_systolic" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="120">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">BP Diastolic</label>
+                            <input type="number" name="attr_blood_pressure_diastolic" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="80">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Heart Rate</label>
+                            <input type="number" name="attr_heart_rate" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="72">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Respiratory Rate</label>
+                            <input type="number" name="attr_respiratory_rate" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="16">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Oxygen Sat (%)</label>
+                            <input type="number" name="attr_oxygen_saturation" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="98">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Height (cm)</label>
+                            <input type="number" name="attr_height" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" step="0.1" placeholder="170">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Weight (kg)</label>
+                            <input type="number" name="attr_weight" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" step="0.1" placeholder="70">
+                        </div>
+                    </div>
+                    <div class="flex justify-between mt-6">
+                        <button type="button" class="btn-secondary" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextStep(2)">Next</button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Clinical Information -->
+                <div id="step3" class="step-content hidden">
+                    <h4 class="text-lg font-medium mb-4 text-white">Clinical Information</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Symptoms</label>
+                            <textarea name="attr_symptoms" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Patient reported symptoms..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">Diagnosis</label>
+                                <input type="text" name="attr_diagnosis" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Primary diagnosis">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-1">ICD Code</label>
+                                <input type="text" name="attr_icd_code" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="ICD-10 code">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Severity</label>
+                            <select name="attr_severity" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">Select Severity</option>
+                                <option value="MILD">Mild</option>
+                                <option value="MODERATE">Moderate</option>
+                                <option value="SEVERE">Severe</option>
+                                <option value="CRITICAL">Critical</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Subjective (Patient's Description)</label>
+                            <textarea name="attr_subjective" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Patient's description of the issue..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Objective (Findings)</label>
+                            <textarea name="attr_objective" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Clinical findings and observations..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Assessment</label>
+                            <textarea name="attr_assessment" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Clinical assessment and analysis..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-1">Plan (Treatment)</label>
+                            <textarea name="attr_plan" rows="3" class="w-full rounded-lg bg-gray-700 border border-gray-600 text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Treatment plan and recommendations..."></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-between mt-6">
+                        <button type="button" class="btn-secondary" onclick="prevStep(3)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="saveMedicalRecord()">Save Medical Record</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Modal functions
+function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        resetFormSteps();
+    }
+}
+
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add('hidden');
+        document.body.style.overflow = 'auto';
+    }
+}
+
+function resetFormSteps() {
+    document.querySelectorAll('.step-content').forEach(step => {
+        step.classList.add('hidden');
+        step.classList.remove('active');
+    });
+    
+    document.getElementById('step1').classList.remove('hidden');
+    document.getElementById('step1').classList.add('active');
+    
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        indicator.classList.remove('active');
+        if (indicator.dataset.step === '1') {
+            indicator.classList.add('active');
+        }
+    });
+    
+    document.getElementById('medicalRecordForm').reset();
+}
+
+function nextStep(currentStep) {
+    if (validateStep(currentStep)) {
+        document.getElementById(`step${currentStep}`).classList.add('hidden');
+        document.getElementById(`step${currentStep}`).classList.remove('active');
+        
+        const nextStep = currentStep + 1;
+        document.getElementById(`step${nextStep}`).classList.remove('hidden');
+        document.getElementById(`step${nextStep}`).classList.add('active');
+        
+        document.querySelectorAll('.step-indicator').forEach(indicator => {
+            if (parseInt(indicator.dataset.step) <= nextStep) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        });
+    }
+}
+
+function prevStep(currentStep) {
+    document.getElementById(`step${currentStep}`).classList.add('hidden');
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    
+    const prevStep = currentStep - 1;
+    document.getElementById(`step${prevStep}`).classList.remove('hidden');
+    document.getElementById(`step${prevStep}`).classList.add('active');
+    
+    document.querySelectorAll('.step-indicator').forEach(indicator => {
+        if (parseInt(indicator.dataset.step) <= prevStep) {
+            indicator.classList.add('active');
+        } else {
+            indicator.classList.remove('active');
+        }
+    });
+}
+
+function validateStep(step) {
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (step === 1) {
+        const patient = document.querySelector('select[name="attr_patient"]').value;
+        const doctor = document.querySelector('select[name="attr_doctor"]').value;
+        
+        if (!patient) {
+            errorMessage = 'Patient selection is required';
+        } else if (!doctor) {
+            errorMessage = 'Doctor selection is required';
+        }
+    }
+    
+    if (errorMessage) {
+        showNotification(errorMessage, 'error');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
+function saveMedicalRecord() {
+    if (!validateStep(3)) {
+        return;
+    }
+
+    const formData = new FormData(document.getElementById('medicalRecordForm'));
+    
+    fetch('{% url "medical_record_create" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Medical record created successfully!', 'success');
+            closeModal('createMedicalRecordModal');
+            setTimeout(() => {
+                location.reload();
+            }, 1500);
+        } else {
+            if (data.errors) {
+                let errorMessages = [];
+                for (const field in data.errors) {
+                    errorMessages.push(data.errors[field][0].message);
+                }
+                showNotification('Error: ' + errorMessages.join(', '), 'error');
+            } else {
+                showNotification('Error creating medical record', 'error');
+            }
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while creating the medical record', 'error');
+    });
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 ${
+        type === 'success' ? 'bg-green-500 text-white' : 
+        type === 'error' ? 'bg-red-500 text-white' : 
+        'bg-blue-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i data-feather="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="w-5 h-5 mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+    
+    if (window.feather) {
+        window.feather.replace();
+    }
+}
+
+// Close modal when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    const modals = document.querySelectorAll('[id$="Modal"]');
+    modals.forEach(modal => {
+        modal.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal(this.id);
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            modals.forEach(modal => {
+                if (!modal.classList.contains('hidden')) {
+                    closeModal(modal.id);
+                }
+            });
+        }
+    });
+});
+</script>
+
+<style>
+.step-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #4B5563;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.step-indicator.active {
+    background-color: #3B82F6;
+}
+
+.step-content {
+    transition: opacity 0.3s ease;
+}
+
+.btn-primary {
+    background-color: #3B82F6;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #2563EB;
+}
+
+.btn-secondary {
+    background-color: #6B7280;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background-color: #4B5563;
+}
+
+.glass-modal {
+    background: rgba(30, 41, 59, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+</style>
+{% endblock %}

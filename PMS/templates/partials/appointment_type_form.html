@@ -1,0 +1,47 @@
+<form method="post" action="{% url 'appointment_type_update' object.attr_appointment_type_id %}" id="editAppointmentTypeForm">
+    {% csrf_token %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        {% for field in form %}
+        <div class="mb-3">
+            <label class="block text-sm font-medium text-white mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div class="text-red-300 text-xs mt-1">{{ field.errors }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    <div class="flex justify-end space-x-3">
+        <button type="button" onclick="closeModal('editAppointmentTypeModal')" class="btn-glass px-4 py-2">Cancel</button>
+        <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600">Update Type</button>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('editAppointmentTypeForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            
+            fetch(this.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal('editAppointmentTypeModal');
+                    location.reload();
+                } else {
+                    alert('Error: ' + JSON.stringify(data.errors));
+                }
+            });
+        });
+    }
+});
+</script>

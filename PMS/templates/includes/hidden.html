@@ -1,0 +1,113 @@
+<!-- Floating Sidebar -->
+<div class="floating-sidebar" id="sidebar">
+    <div class="p-6 pb-2">
+        <h1 class="text-2xl font-bold text-gray-800 flex items-center">
+            <i data-feather="activity" class="mr-3 text-blue-500"></i>
+            St Anne's
+        </h1>
+        <p class="text-sm text-gray-500 mt-1">Patient Management System</p>
+    </div>
+    <nav class="mt-2 px-2">
+        <!-- Core Navigation -->
+        <a href="{% url 'dashboard' %}" class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="home" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Dashboard
+        </a>
+        <a href="{% url 'patients_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'patients_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="users" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Patients
+        </a>
+
+        <!-- NEW: Admissions & Bed Management -->
+        <a href="{% url 'patient_admissions_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'patient_admissions_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="user-plus" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Admissions
+        </a>
+        <a href="{% url 'beds_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'beds_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="bed" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Bed Management
+        </a>
+
+        <!-- NEW: Emergency Alerts -->
+        <a href="{% url 'emergency_alerts_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'emergency_alerts_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="alert-triangle" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Emergency Alerts
+            <span class="ml-auto bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">New</span>
+        </a>
+
+        <a href="{% url 'appointments_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'appointments_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="calendar" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Appointments
+        </a>
+        <a href="{% url 'medical_records_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'medical_records_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="file-text" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Medical Records
+        </a>
+        <a href="{% url 'lab_tests_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'lab_tests_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="clipboard" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Lab Tests
+        </a>
+        <a href="{% url 'prescriptions_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'prescriptions_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="file-plus" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Prescriptions
+        </a>
+
+        <!-- Financial Section -->
+        <div class="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-4 mb-2">
+            Financial
+        </div>
+        <a href="{% url 'billing_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'billing_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="dollar-sign" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Billing & Invoicing
+        </a>
+        <a href="{% url 'payments_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'payments_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="credit-card" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Payments
+            <span class="ml-auto bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">PayNow</span>
+        </a>
+        <a href="{% url 'insurance_list' %}" class="sidebar-link {% if request.resolver_match.url_name == 'insurance_list' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="shield" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Insurance
+        </a>
+
+        <!-- Reports & Analytics -->
+        <div class="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-4 mb-2">
+            Analytics
+        </div>
+        <a href="{% url 'reports' %}" class="sidebar-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="bar-chart-2" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Reports
+        </a>
+
+        <!-- System -->
+        <div class="px-4 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-4 mb-2">
+            System
+        </div>
+        <a href="{% url 'settings' %}" class="sidebar-link {% if request.resolver_match.url_name == 'settings' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="settings" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Settings
+        </a>
+        <a href="{% url 'help' %}" class="sidebar-link {% if request.resolver_match.url_name == 'help' %}active{% endif %} flex items-center px-4 py-2 text-sm text-gray-700 mb-1">
+            <i data-feather="help-circle" class="w-4 h-4 mr-3 text-gray-500"></i>
+            Help
+        </a>
+    </nav>
+
+    <!-- Quick Stats Footer -->
+    <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-gray-50">
+        <div class="text-xs text-gray-600">
+            <div class="flex justify-between items-center mb-1">
+                <span>Active Patients:</span>
+                <span class="font-semibold">{{ admissions_count|default:"0" }}</span>
+            </div>
+            <div class="flex justify-between items-center mb-1">
+                <span>Available Beds:</span>
+                <span class="font-semibold text-green-600">{{ available_beds_count|default:"0" }}</span>
+            </div>
+            <div class="flex justify-between items-center">
+                <span>Emergency Alerts:</span>
+                <span class="font-semibold text-red-600">{{ emergency_alerts_count|default:"0" }}</span>
+            </div>
+        </div>
+    </div>
+</div>

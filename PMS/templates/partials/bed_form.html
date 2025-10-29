@@ -1,0 +1,66 @@
+<!-- templates/partials/bed_form.html -->
+<div class="modal-header bg-primary text-white">
+    <h5 class="modal-title">
+        <i class="fas fa-bed me-2"></i>
+        {% if form.instance.attr_bed_id %}Edit Bed{% else %}Add New Bed{% endif %}
+    </h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+</div>
+<form method="POST" action="{% if form.instance.attr_bed_id %}{% url 'bed_update' form.instance.attr_bed_id %}{% else %}{% url 'bed_create' %}{% endif %}">
+    {% csrf_token %}
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Bed Number *</label>
+                <input type="text" name="attr_bed_number" class="form-control" 
+                       value="{{ form.instance.attr_bed_number|default:'' }}" 
+                       placeholder="e.g., B-101" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Room Number *</label>
+                <input type="text" name="attr_room_number" class="form-control" 
+                       value="{{ form.instance.attr_room_number|default:'' }}" 
+                       placeholder="e.g., Room 101" required>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Ward *</label>
+                <select name="attr_ward" class="form-select" required>
+                    <option value="">Select Ward...</option>
+                    <option value="General Ward" {% if form.instance.attr_ward == "General Ward" %}selected{% endif %}>General Ward</option>
+                    <option value="Private Rooms" {% if form.instance.attr_ward == "Private Rooms" %}selected{% endif %}>Private Rooms</option>
+                    <option value="ICU" {% if form.instance.attr_ward == "ICU" %}selected{% endif %}>ICU</option>
+                    <option value="Emergency" {% if form.instance.attr_ward == "Emergency" %}selected{% endif %}>Emergency</option>
+                    <option value="Maternity" {% if form.instance.attr_ward == "Maternity" %}selected{% endif %}>Maternity</option>
+                    <option value="Pediatrics" {% if form.instance.attr_ward == "Pediatrics" %}selected{% endif %}>Pediatrics</option>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Bed Type *</label>
+                <select name="attr_bed_type" class="form-select" required>
+                    <option value="">Select Type...</option>
+                    <option value="GENERAL" {% if form.instance.attr_bed_type == "GENERAL" %}selected{% endif %}>General</option>
+                    <option value="PRIVATE" {% if form.instance.attr_bed_type == "PRIVATE" %}selected{% endif %}>Private</option>
+                    <option value="ICU" {% if form.instance.attr_bed_type == "ICU" %}selected{% endif %}>ICU</option>
+                    <option value="EMERGENCY" {% if form.instance.attr_bed_type == "EMERGENCY" %}selected{% endif %}>Emergency</option>
+                </select>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Features (JSON format)</label>
+            <textarea name="attr_features" class="form-control" rows="3" 
+                      placeholder='{"oxygen": true, "monitor": true, "ventilator": false}'>{{ form.instance.attr_features|default:"{}" }}</textarea>
+            <div class="form-text">
+                Enter bed features in JSON format. Common features: oxygen, monitor, ventilator, etc.
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save me-2"></i>
+            {% if form.instance.attr_bed_id %}Update Bed{% else %}Create Bed{% endif %}
+        </button>
+    </div>
+</form>
